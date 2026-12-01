@@ -47,7 +47,7 @@ kata
 kata tui
 ```
 
-脚本、CI 或模型调用保持纯 CLI，使用 `--no-interactive` 强制跳过 TUI；例如 `kata --no-interactive cases build <requirementId> --format xmind`。TUI 入口契约和开放范围见 `docs/kata-tui-architecture.md`。
+脚本、CI 或模型调用保持纯 CLI，使用 `--no-interactive` 强制跳过 TUI；例如 `kata --no-interactive cases build <requirementId> --format xmind`。TUI 入口契约和开放范围见 `cli/README.md` 的 `kata tui` 章节。
 
 Windows 克隆必须启用符号链接（`git config --global core.symlinks true`，并在开启开发者模式或管理员权限的终端中克隆），否则 `.agents/skills/` 的 symlink 会退化为普通文本文件，Codex 侧无法加载 Skill。
 

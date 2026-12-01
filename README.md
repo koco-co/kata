@@ -93,7 +93,7 @@ kata --no-interactive <command>   # 脚本、CI 或模型调用保持纯 CLI
 kata cases build 16212 --project dataAssets
 ```
 
-`kata cases build <requirementId>` 在 TTY 下会直接进入对应 Feature 的构建页面。TUI 入口契约和开放范围见 [docs/kata-tui-architecture.md](docs/kata-tui-architecture.md)。
+`kata cases build <requirementId>` 在 TTY 下会直接进入对应 Feature 的构建页面。TUI 入口契约和开放范围见 [cli/README.md](cli/README.md#kata-tui)。
 
 ## 自动化生命周期
 
@@ -114,12 +114,16 @@ Skill 与用户不需要组装底层运行器命令。只有同一 execution/att
 ```text
 kata/
 ├── .claude/skills/       # Skill 正文唯一来源
-├── .agents/skills/       # Codex 侧 symlink
+├── .agents/skills/       # Codex 侧 symlink（→ .claude/skills）
 ├── .codex-plugin/        # Codex 插件清单
+├── .github/              # CI 工作流与 issue/PR 模板
+├── .githooks/            # 仓库级 git 钩子（pre-push）
 ├── automation/           # Executor descriptor、实现包与项目 suite
 ├── artifacts/runs/       # Git 忽略的 logical run / execution / attempt 产物
 ├── cli/                  # kata CLI 与集成实现
+│   └── packages/         # 独立 workspace 包（dtstack-sdk）
 ├── config/               # example 模板与本机私密配置边界
+├── scripts/              # 钩子安装与校验脚本
 ├── tests/                # CLI、集成与 Skill 测试
 └── workspace/            # 项目输入、权威 YAML 用例与知识
 ```

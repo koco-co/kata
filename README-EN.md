@@ -106,7 +106,7 @@ kata --no-interactive <command>   # scripts, CI, or model calls keep plain CLI o
 kata cases build 16212 --project dataAssets
 ```
 
-`kata cases build <requirementId>` opens the matching feature build page on a TTY. Entry contract and approved scope are documented in [docs/kata-tui-architecture.md](docs/kata-tui-architecture.md).
+`kata cases build <requirementId>` opens the matching feature build page on a TTY. Entry contract and approved scope are documented in [cli/README.md](cli/README.md#kata-tui).
 
 ## Configuration boundaries
 
@@ -161,12 +161,16 @@ Users and Skills do not assemble lower-level runner commands. Automation is mark
 ```text
 kata/
 ├── .claude/skills/       # single source of truth for Skills
-├── .agents/skills/       # Codex-side symlink
+├── .agents/skills/       # Codex-side symlink (→ .claude/skills)
 ├── .codex-plugin/        # Codex plugin manifest
+├── .github/              # CI workflows and issue/PR templates
+├── .githooks/            # repo-level git hooks (pre-push)
 ├── automation/           # executor descriptors, packages, and project suites
 ├── artifacts/runs/       # ignored logical run / execution / attempt artifacts
 ├── cli/                  # kata CLI and integrations
+│   └── packages/         # standalone workspace packages (dtstack-sdk)
 ├── config/               # examples and local configuration boundaries
+├── scripts/              # hook install and verification scripts
 ├── tests/                # CLI, integration, and Skill tests
 └── workspace/            # project inputs, canonical YAML cases, and knowledge
 ```

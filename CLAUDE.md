@@ -1,6 +1,6 @@
 # Kata
 
-面向 QA 用例、自动化与工程知识的 CLI 工作区。命令见 `kata --help`，安装见 [INSTALL.md](./INSTALL.md)，完整约定见 [AGENTS.md](./AGENTS.md)。
+面向 QA 用例、自动化与工程知识的 CLI 工作区。命令见 `kata --help`，安装见 [INSTALL.md](./INSTALL.md)；本文件即完整约定。
 
 ## 验证纪律
 - 改动落盘即运行受影响范围测试；失败在当前 worktree 查明根因，不得用 skip、TODO 或注释绕过。未执行完整范围不得声称全部通过。
