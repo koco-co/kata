@@ -23,7 +23,7 @@
     "pre-push": "bun scripts/pre-push.ts",
     "test:automation-python": "uv run --locked --no-sync pytest automation/playwright-web-ui/tests -q",
     "check:automation-python": "uv lock --check && uv run --locked --no-sync ruff format --check automation && uv run --locked --no-sync ruff check automation && uv run --locked --no-sync pyright",
-    "check": "bun cli/bin/kata.ts repo lint --exit-code && bun cli/bin/kata.ts config validate --exit-code && bun cli/bin/kata.ts config docs --check && bun run test:knowledge-lint && bun run test:cases-lint && biome check .",
+    "check": "bun cli/bin/kata.ts repo lint --exit-code && bun cli/bin/kata.ts config validate --tracked-only --exit-code && bun cli/bin/kata.ts config docs --check && bun run test:knowledge-lint && bun run test:cases-lint && biome check .",
     "check:fix": "biome check --fix .",
     "type-check": "tsc --noEmit",
     "test:cases-lint": "bun cli/bin/kata.ts cases lint --all-projects --exit-code",

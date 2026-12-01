@@ -25,9 +25,10 @@ export function registerConfig(program: Command): void {
   config
     .command("validate")
     .description("校验全部配置族：运行时完整契约、未知字段、example、权限")
+    .option("--tracked-only", "仅校验入库契约与脱敏模板，跳过本机私密配置文件")
     .option("--exit-code", "存在错误时退出码为 1")
-    .action((opts: { exitCode?: boolean }) => {
-      const result = validateAllConfig();
+    .action((opts: { trackedOnly?: boolean; exitCode?: boolean }) => {
+      const result = validateAllConfig(undefined, { trackedOnly: opts.trackedOnly });
       outputJson(result);
       if (opts.exitCode && !result.ok) process.exitCode = 1;
     });

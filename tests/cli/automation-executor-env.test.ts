@@ -38,13 +38,6 @@ function config(cookie = "dt_tenant_name=tenant-a; sid=executor-only-secret"): P
     },
     defaults: { datasource: "doris" },
     safety: { allow_write: true },
-    automation: {
-      cases: "C0001-C0003",
-      result_strict: true,
-      doris_jdbc_url: "jdbc:mysql://private.example.test:9030/database-a",
-      doris_user: "private-user",
-      doris_password: "private-password",
-    },
   };
 }
 
@@ -158,12 +151,11 @@ describe("automation executor platform environment", () => {
   it("uses one canonical Cookie identity for online resolution and the executor", async () => {
     const root = fixtureRoot();
     const cookieHeaders: string[] = [];
-    const rawCookie = "dt_tenant_name=tenant-a; preference=first; stable=value; preference=last";
     const canonicalCookie = "dt_tenant_name=tenant-a; preference=last; stable=value";
 
-    const overlay = await resolveAutomationExecutorEnv("ci63", {
+    const overlay = await resolveAutomationExecutorEnv("staging", {
       repoRoot: root,
-      config: config(rawCookie),
+      config: config(canonicalCookie),
       fetchImpl: resolvedFetch(cookieHeaders),
     });
 

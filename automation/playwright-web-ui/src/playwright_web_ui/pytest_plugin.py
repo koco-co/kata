@@ -15,9 +15,9 @@ from allure_commons.types import AttachmentType
 from playwright_web_ui.allure_guard import (
     AllureSecretError,
     AllureSecretGuard,
+    apply_canonical_case_labels,
     install_guarded_allure_logger,
 )
-from playwright_web_ui.allure_identity import apply_canonical_case_labels
 from playwright_web_ui.artifact_gate import collect_artifact_gate_errors
 from playwright_web_ui.artifacts import redact_secret_text
 from playwright_web_ui.business_records import BusinessRecordRecorder

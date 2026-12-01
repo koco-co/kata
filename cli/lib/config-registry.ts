@@ -457,24 +457,29 @@ function familyInstances(family: ConfigFamilyEntry, root: string): string[] {
 }
 
 /** 校验全部族：私密文件存在则校验（干净克隆缺文件不算错），example 必须存在且可校验，契约文件必须存在。 */
-export function validateAllConfig(root: string = defaultRepoRoot()): ConfigValidateResult {
+export function validateAllConfig(
+  root: string = defaultRepoRoot(),
+  options?: { trackedOnly?: boolean },
+): ConfigValidateResult {
   const issues: ConfigIssue[] = [];
   for (const family of CONFIG_FAMILIES) {
-    const files = familyInstances(family, root);
-    for (const path of files) {
-      if (!existsSync(path)) {
-        if (!family.private) {
-          issues.push({ level: "error", path, message: "契约/运行时配置文件缺失" });
+    if (!options?.trackedOnly || !family.private) {
+      const files = familyInstances(family, root);
+      for (const path of files) {
+        if (!existsSync(path)) {
+          if (!family.private) {
+            issues.push({ level: "error", path, message: "契约/运行时配置文件缺失" });
+          }
+          continue;
         }
-        continue;
-      }
-      try {
-        family.validateFile(path, root);
-      } catch (error) {
-        issues.push({ level: "error", path, message: (error as Error).message });
-      }
-      if (family.private && (statSync(path).mode & 0o777) !== 0o600) {
-        issues.push({ level: "error", path, message: "私密文件权限必须为 0600" });
+        try {
+          family.validateFile(path, root);
+        } catch (error) {
+          issues.push({ level: "error", path, message: (error as Error).message });
+        }
+        if (family.private && (statSync(path).mode & 0o777) !== 0o600) {
+          issues.push({ level: "error", path, message: "私密文件权限必须为 0600" });
+        }
       }
     }
     for (const example of [...new Set(family.templates.map((template) => template.example))]) {
@@ -490,13 +495,14 @@ export function validateAllConfig(root: string = defaultRepoRoot()): ConfigValid
       }
     }
   }
-  // 本地 + 共享主工作树两个私密根都要做 0700 检查
-  for (const privateRoot of [
-    configPrivateRoot(root),
-    ...(sharedPrivateRoot(root) ? [sharedPrivateRoot(root) as string] : []),
-  ]) {
-    if (existsSync(privateRoot) && (statSync(privateRoot).mode & 0o777) !== 0o700) {
-      issues.push({ level: "error", path: privateRoot, message: "私密根目录权限必须为 0700" });
+  if (!options?.trackedOnly) {
+    for (const privateRoot of [
+      configPrivateRoot(root),
+      ...(sharedPrivateRoot(root) ? [sharedPrivateRoot(root) as string] : []),
+    ]) {
+      if (existsSync(privateRoot) && (statSync(privateRoot).mode & 0o777) !== 0o700) {
+        issues.push({ level: "error", path: privateRoot, message: "私密根目录权限必须为 0700" });
+      }
     }
   }
   issues.push(...scanLegacyConfigRefs(root));

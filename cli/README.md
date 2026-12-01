@@ -478,8 +478,9 @@ Usage: kata config validate [options]
 校验全部配置族：运行时完整契约、未知字段、example、权限
 
 Options:
-  --exit-code  存在错误时退出码为 1
-  -h, --help   display help for command
+  --tracked-only  仅校验入库契约与脱敏模板，跳过本机私密配置文件
+  --exit-code     存在错误时退出码为 1
+  -h, --help      display help for command
 ```
 
 ## kata config docs

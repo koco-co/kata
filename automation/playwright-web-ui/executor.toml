@@ -23,7 +23,7 @@ argv = ["uv", "run", "--locked", "--no-sync", "python", "-m", "playwright_web_ui
 argv = ["uv", "run", "--locked", "--no-sync", "python", "-m", "playwright_web_ui", "run", "--execution-manifest", "{execution_manifest}"]
 
 [capabilities]
-requires = ["python-3.14", "chromium"]
+requires = ["python>=3.12", "chromium"]
 provides = [
   "exact-collection",
   "pytest-xdist",

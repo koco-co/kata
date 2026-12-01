@@ -195,7 +195,7 @@ describe("config registry", () => {
     ).toBe(true);
   });
 
-  test("validates existing private environment automation nodes without adding them to examples", () => {
+  test("rejects retired automation nodes in both private environments and examples", () => {
     const root = makeRoot();
     const path = writePrivate(
       root,
@@ -219,12 +219,13 @@ describe("config registry", () => {
         "  allow_write: false",
         "automation:",
         "  cases: C0001-C0003",
-        "  result_strict: true",
         "",
       ].join("\n"),
     );
 
-    expect(() => familyByName("environments").validateFile(path, root)).not.toThrow();
+    expect(() => familyByName("environments").validateFile(path, root)).toThrow(
+      /unsupported keys: automation/,
+    );
     const example = writeExample(
       root,
       "config/examples/environments/env.example.yaml",
@@ -326,5 +327,14 @@ describe("config registry", () => {
     execSync("git add README.md", { cwd: root, stdio: "ignore" });
     const result = validateAllConfig(root);
     expect(result.issues.some((issue) => issue.message.includes("旧配置路径残留"))).toBe(false);
+  });
+
+  test("trackedOnly mode validates policies and examples while ignoring local private files", () => {
+    const root = makeRoot();
+    writePrivate(root, "config/private/integrations/lanhu.yaml", "unsupported_key: true\n", 0o644);
+    const trackedResult = validateAllConfig(root, { trackedOnly: true });
+    expect(trackedResult.issues.some((issue) => issue.path.includes("config/private/"))).toBe(
+      false,
+    );
   });
 });

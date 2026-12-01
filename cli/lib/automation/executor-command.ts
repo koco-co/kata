@@ -347,11 +347,13 @@ export async function executeExecutorCommand(
 
   try {
     return await new Promise<number>((resolveExit, reject) => {
-      child.once("error", () =>
-        reject(
-          new ExecutorCommandError("EXECUTOR_COMMAND_SPAWN_FAILED", "无法启动 executor 子进程"),
-        ),
-      );
+      child.once("error", (err: NodeJS.ErrnoException) => {
+        const hint =
+          err.code === "ENOENT" && command.argv[0] === "uv"
+            ? "未检测到 uv（启用 Python 自动化执行器时按需依赖 uv 与 Python >=3.12，详见 https://docs.astral.sh/uv/）"
+            : "无法启动 executor 子进程";
+        reject(new ExecutorCommandError("EXECUTOR_COMMAND_SPAWN_FAILED", hint));
+      });
       child.once("exit", (code, signal) => {
         const signalExitCode = signal ? 128 + (osConstants.signals[signal] ?? 1) : 1;
         resolveExit(code ?? signalExitCode);

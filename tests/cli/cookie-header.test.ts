@@ -1,9 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  canonicalizeLegacyCookieHeader,
-  hasLegacyCookieDuplicates,
-  parseCookieHeader,
-} from "../../cli/lib/cookie-header.ts";
+import { parseCookieHeader } from "../../cli/lib/cookie-header.ts";
 
 describe("strict platform Cookie header contract", () => {
   test.each([
@@ -32,14 +28,6 @@ describe("strict platform Cookie header contract", () => {
     const header = "alpha=first; beta=stable; alpha=last; gamma=same; gamma=same";
 
     expect(() => parseCookieHeader(header)).toThrow("AUTH_COOKIE_INVALID");
-  });
-
-  test("canonicalizes existing duplicate names at the control-plane compatibility boundary", () => {
-    expect(
-      canonicalizeLegacyCookieHeader("csrf=first; stable=value; csrf=last; sid=same; sid=same"),
-    ).toBe("csrf=last; stable=value; sid=same");
-    expect(hasLegacyCookieDuplicates("csrf=first; csrf=last")).toBe(true);
-    expect(hasLegacyCookieDuplicates("csrf=last; stable=value")).toBe(false);
   });
 
   test.each([

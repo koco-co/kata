@@ -50,7 +50,7 @@ describe("Python automation tooling", () => {
 
     expect(project).toContain('required-version = ">=0.11.28,<0.12.0"');
     expect(project).toContain('typeCheckingMode = "strict"');
-    expect(project).toContain('target-version = "py314"');
+    expect(project).toContain('target-version = "py312"');
     expect(workflow).toContain("python-automation-quality:");
     expect(workflow).toContain("astral-sh/setup-uv@");
     expect(workflow).toContain('version: "0.11.28"');

@@ -250,7 +250,7 @@ class EvidenceRecorder:
                     name="failure-screenshot",
                     media_type="image/png",
                 )
-        except OSError, RuntimeError, TypeError, ValueError:
+        except (OSError, RuntimeError, TypeError, ValueError):
             # Artifact files remain durable if optional Allure attachment fails.
             return
 

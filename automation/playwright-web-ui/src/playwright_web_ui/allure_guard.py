@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import uuid
 from pathlib import Path
-from typing import Protocol, cast
+from typing import TYPE_CHECKING, Final, Protocol, cast
 
+import allure
 import allure_commons
 import pytest
 from allure_commons import hookimpl
@@ -22,56 +23,62 @@ from playwright_web_ui.artifacts import (
     write_new_atomic,
 )
 
+if TYPE_CHECKING:
+    from playwright_web_ui.manifest import CaseKey
+
 _REDACTED = "[REDACTED]"
 _REDACTED_KEY = "protected_field"
 _ATTACHMENT_LIMIT = 50 * 1024 * 1024
+_CANONICAL_LABELS: Final = ("project_id", "feature_id", "case_id")
+
+
+class _AllureLabel(Protocol):
+    def __call__(self, label_type: str, *labels: str) -> None: ...
+
+
+def apply_canonical_case_labels(key: CaseKey) -> None:
+    """Attach canonical (project_id, feature_id, case_id) labels to the active Allure result."""
+    values = (key.project_id, key.feature_id, key.case_id)
+    label = cast(
+        "_AllureLabel",
+        allure.dynamic.label,  # pyright: ignore[reportUnknownMemberType]
+    )
+    for label_name, value in zip(_CANONICAL_LABELS, values, strict=True):
+        label(label_name, value)
 
 
 class _AllurePluginManager(Protocol):
-    def register(self, plugin: object, name: str | None = None) -> str | None:
-        """Register one Allure plugin implementation."""
-        ...
+    def register(self, plugin: object, name: str | None = None) -> str | None: ...
 
     def unregister(
         self,
         plugin: object | None = None,
         name: str | None = None,
-    ) -> object | None:
-        """Unregister one Allure plugin implementation."""
-        ...
+    ) -> object | None: ...
 
-    def get_name(self, plugin: object) -> str | None:
-        """Return the registered name for one Allure plugin."""
-        ...
+    def get_name(self, plugin: object) -> str | None: ...
 
-    def get_plugins(self) -> set[object]:
-        """Return all registered Allure plugins."""
-        ...
+    def get_plugins(self) -> set[object]: ...
 
-    def is_registered(self, plugin: object) -> bool:
-        """Return whether one Allure plugin is currently registered."""
-        ...
+    def is_registered(self, plugin: object) -> bool: ...
 
 
 class AllureSecretError(RuntimeError):
-    """Represent a sanitized pytest failure without retaining protected data."""
+    """Raised when protected runtime values reach Allure output."""
 
 
 class AllureSecretGuard:
-    """Sanitize detached Allure data and track rejected reporting output."""
+    """Sanitize Allure attachments and test results before writing to disk."""
 
     def __init__(self, *, secret_values: tuple[str, ...]) -> None:
-        """Bind the guard to the ephemeral secrets for one pytest process."""
         self._secret_values = secret_values
         self._breached = False
 
     @property
     def breached(self) -> bool:
-        """Return whether protected or invalid data reached the reporting sink."""
         return self._breached
 
     def sanitize_model(self, value: object) -> JsonValue | None:
-        """Detach and sanitize an attrs model, or fail closed without its data."""
         try:
             detached = asdict(value, filter=_include_allure_value)
             normalized = normalize_json(detached)
@@ -83,14 +90,12 @@ class AllureSecretGuard:
         return sanitized
 
     def sanitize_attachment(self, body: bytes | str) -> bytes | str:
-        """Return safe attachment data and mark rejected protected content."""
         if len(body) <= _ATTACHMENT_LIMIT and not self._attachment_contains_secret(body):
             return body
         self._breached = True
         return _REDACTED.encode() if isinstance(body, bytes) else _REDACTED
 
     def reject_output(self) -> None:
-        """Mark an unsafe file attachment or writer failure as rejected."""
         self._breached = True
 
     def _sanitize_value(self, value: JsonValue) -> tuple[JsonValue, bool]:
@@ -187,7 +192,7 @@ class GuardedAllureFileLogger:
             payload = _fallback_model(kind)
         try:
             content = encode_json(payload)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             self._guard.reject_output()
             content = encode_json(_fallback_model(kind))
         file_name = f"{uuid.uuid4()}-{kind}.json"
@@ -200,7 +205,7 @@ class GuardedAllureFileLogger:
             return
         try:
             write_new_atomic(self._root / file_name, content, root=self._root)
-        except ArtifactPathError, OSError:
+        except (ArtifactPathError, OSError):
             self._guard.reject_output()
 
 

@@ -187,7 +187,7 @@ def _read_json_object(path: Path) -> dict[str, object] | None:
                 parse_constant=_reject_json_constant,
             ),
         )
-    except OSError, ValueError:
+    except (OSError, ValueError):
         return None
     return cast("dict[str, object]", value) if isinstance(value, dict) else None
 
