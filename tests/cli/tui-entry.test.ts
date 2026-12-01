@@ -18,6 +18,6 @@ describe("TUI entry", () => {
   });
 
   it("never launches TUI from a non-TTY process", async () => {
-    expect(await tryLaunchTui([])).toBe(false);
+    expect(await tryLaunchTui([], false)).toBe(false);
   });
 });

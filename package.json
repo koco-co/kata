@@ -3,10 +3,7 @@
   "version": "4.0.0-alpha.1",
   "type": "module",
   "private": true,
-  "workspaces": [
-    "cli/packages/dtstack-sdk"
-  ],
-  "description": "AI-driven QA workflows for Claude Code and OpenAI Codex.",
+  "description": "AI-native QA workflow CLI and Open Agent Skills for test cases, Python Playwright/pytest automation, and defect triage.",
   "author": "kata contributors",
   "license": "MIT",
   "repository": {
@@ -24,15 +21,14 @@
     "prepare": "bun scripts/setup-hooks.ts",
     "setup-hooks": "bun scripts/setup-hooks.ts",
     "pre-push": "bun scripts/pre-push.ts",
-    "test:tools": "bun test --cwd cli/packages/dtstack-sdk --timeout 30000",
-    "test:automation-python": "uv run --locked --no-sync pytest automation/playwright-web-ui/tests automation/playwright-web-ui/suites/data-assets/tests/contract automation/playwright-web-ui/suites/data-assets/tests/unit -q",
+    "test:automation-python": "uv run --locked --no-sync pytest automation/playwright-web-ui/tests -q",
     "check:automation-python": "uv lock --check && uv run --locked --no-sync ruff format --check automation && uv run --locked --no-sync ruff check automation && uv run --locked --no-sync pyright",
     "check": "bun cli/bin/kata.ts repo lint --exit-code && bun cli/bin/kata.ts config validate --exit-code && bun cli/bin/kata.ts config docs --check && bun run test:knowledge-lint && bun run test:cases-lint && biome check .",
     "check:fix": "biome check --fix .",
     "type-check": "tsc --noEmit",
     "test:cases-lint": "bun cli/bin/kata.ts cases lint --all-projects --exit-code",
     "test:knowledge-lint": "bun cli/bin/kata.ts knowledge lint --all-projects --exit-code",
-    "ci": "bun run check && bun run type-check && bun run test && bun run test:tools",
+    "ci": "bun run check && bun run type-check && bun run test",
     "test": "bun test --timeout 30000 ./tests ./cli/lib",
     "test:watch": "bun test --watch"
   },

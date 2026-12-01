@@ -5,5 +5,5 @@
     "types": ["node", "bun"]
   },
   "include": ["cli/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["node_modules", "workspace", "cli/packages/dtstack-sdk"]
+  "exclude": ["node_modules", "workspace"]
 }

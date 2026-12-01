@@ -1,0 +1,45 @@
+meta:
+  title: 登录与会话管理
+  feature_id: auth-login-session
+  requirement_id: "1001"
+  case_module_id: ""
+  source: "本地需求文档 #1001"
+cases:
+  - case_id: C0001
+    title: 验证【用户认证】-【账号密码登录】输入已启用账号与匹配密码提交，进入工作台并保持登录会话
+    source_ref: TP-001
+    priority: P0
+    precondition: |-
+      1) 系统存在状态为「启用」的账号 UserA，登录密码已设为 ValidPass#2026
+    steps:
+      - action: 进入【用户认证 → 账号登录】页面
+        expected: 进入成功
+      - action: |-
+          填写登录表单：
+          登录账号：UserA
+          登录密码：ValidPass#2026
+        expected: 账号框展示「UserA」，密码框呈掩码状态且「登录」按钮可点击
+      - action: 点击「登录」
+        expected: 路由跳转至 `/dashboard`，顶部导航栏展示当前登录账号「UserA」
+    tags:
+      - 用户认证
+      - 账号登录
+  - case_id: C0002
+    title: 验证【用户认证】-【账号密码登录】未填写密码直接提交，阻断请求并展示必填校验提示(登录密码为空)
+    source_ref: TP-002
+    priority: P1
+    precondition: |-
+      1) 系统存在状态为「启用」的账号 UserA
+    steps:
+      - action: 进入【用户认证 → 账号登录】页面
+        expected: 进入成功
+      - action: |-
+          填写登录表单：
+          登录账号：UserA
+          登录密码：留空
+        expected: 账号框展示「UserA」，密码框保持为空
+      - action: 点击「登录」
+        expected: 停留在 `/login` 页面且不发起登录接口请求，密码输入框下方展示红字提示「请输入登录密码」
+    tags:
+      - 用户认证
+      - 账号登录

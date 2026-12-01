@@ -3,10 +3,7 @@ import { spawnSync } from "node:child_process";
 import { locateProjectRoot } from "../cli/lib/workspace-locator.ts";
 
 const root = locateProjectRoot();
-const commands: ReadonlyArray<readonly string[]> = [
-  ["bun", ["run", "ci"]],
-  ["bun", ["x", "tsc", "--noEmit", "-p", "cli/packages/dtstack-sdk/tsconfig.json"]],
-];
+const commands: ReadonlyArray<readonly string[]> = [["bun", ["run", "ci"]]];
 
 for (const [command, args] of commands) {
   console.log(`kata: running ${command} ${args.join(" ")}`);

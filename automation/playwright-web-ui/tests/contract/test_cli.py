@@ -61,7 +61,6 @@ def test_python_module_doctor_is_read_only_and_successful() -> None:
 
     assert result.returncode == 0, result.stderr
     assert "playwright-web-ui doctor" in result.stdout
-    assert "data-assets" in result.stdout
 
 
 def test_python_module_rejects_forbidden_platform_write_without_attempt_outputs(

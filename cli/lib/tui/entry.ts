@@ -1,8 +1,11 @@
 import { locateFeaturesByRequirementId } from "../cases/requirement-locate.ts";
 import { startTui } from "./index.ts";
 
-export async function tryLaunchTui(args: readonly string[]): Promise<boolean> {
-  if (!process.stdin.isTTY) return false;
+export async function tryLaunchTui(
+  args: readonly string[],
+  isTty: boolean = Boolean(process.stdin.isTTY),
+): Promise<boolean> {
+  if (!isTty) return false;
   const cleaned = args.filter((arg) => arg !== "--interactive");
   if (
     cleaned.includes("--no-interactive") ||

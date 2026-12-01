@@ -40,9 +40,9 @@ describe("automation feature resolver", () => {
   });
 
   it("resolves a real numeric requirement id to a workspace feature", () => {
-    const target = resolveAutomationRunTarget("16212");
-    expect(target.project).toBe("dataAssets");
-    expect(target.relativePath).toContain("16212");
+    const target = resolveAutomationRunTarget("1001");
+    expect(target.project).toBe("demo");
+    expect(target.relativePath).toContain("1001");
     expect(target.dir).toContain("features");
   });
 });

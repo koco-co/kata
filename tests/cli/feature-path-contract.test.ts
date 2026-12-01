@@ -7,12 +7,14 @@ import {
   listFeatureDirs,
   parseFeatureDirName,
 } from "../../cli/lib/features-layout.ts";
+import { listWorkspaceProjects } from "../../cli/lib/workspace-locator.ts";
 
-const workspace = join(import.meta.dir, "../../workspace");
+const root = join(import.meta.dir, "../..");
+const workspace = join(root, "workspace");
 
 describe("feature path repository contract", () => {
   it("keeps immutable feature identities separate from canonical paths", () => {
-    const entries = ["dataAssets", "batchWorks"].flatMap((project) => {
+    const entries = listWorkspaceProjects(root).flatMap((project) => {
       const features = join(workspace, project, "features");
       return listFeatureDirs(features).map((entry) => ({ project, features, entry }));
     });

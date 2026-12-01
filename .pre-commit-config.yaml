@@ -33,9 +33,9 @@ repos:
 
       - id: python-tests
         name: Python automation offline tests
-        entry: uv run --locked --no-sync pytest automation/playwright-web-ui/tests automation/playwright-web-ui/suites/data-assets/tests/contract automation/playwright-web-ui/suites/data-assets/tests/unit -q
+        entry: uv run --locked --no-sync pytest automation/playwright-web-ui/tests -q
         language: system
-        files: ^(automation/contracts/|automation/playwright-web-ui/(src|tests|suites)/|pyproject\.toml|uv\.lock)
+        files: ^(automation/contracts/|automation/playwright-web-ui/(src|tests)/|pyproject\.toml|uv\.lock)
         pass_filenames: false
 
       - id: control-plane-contracts

@@ -37,8 +37,7 @@ describe("Python automation tooling", () => {
     expect(entries).toContain("uv run --locked --no-sync ruff");
     expect(entries).toContain("uv run --locked --no-sync pyright");
     expect(entries).toContain("uv lock --check");
-    expect(entries).toContain("tests/contract");
-    expect(entries).toContain("tests/unit");
+    expect(entries).toContain("automation/playwright-web-ui/tests");
     expect(entries).not.toContain("tests/e2e");
     expect(entries).not.toContain("playwright install");
     expect(entries).not.toContain("automation run");
@@ -60,10 +59,7 @@ describe("Python automation tooling", () => {
     expect(workflow).toContain("uv run --locked --no-sync ruff check");
     expect(workflow).toContain("uv run --locked --no-sync pyright");
     expect(workflow).toContain("automation/playwright-web-ui/tests");
-    expect(workflow).toContain("tests/unit");
-    expect(workflow).not.toContain(
-      "uv run --locked --no-sync pytest automation/playwright-web-ui/suites/data-assets/tests/e2e",
-    );
+    expect(workflow).not.toContain("tests/e2e");
   });
 
   it("keeps the official Allure Pytest adapter wired into the executor runtime", () => {
