@@ -79,7 +79,7 @@ function fixture(
   feature_id: automation-execution-contract
   project_id: data-assets
   case_module_id: ""
-  automation_env: ci63
+  automation_env: staging
 cases:
 ${renderedCase("C0001", options.state ?? "active", options.write === true, "执行受控用例")}${(
   options.additionalCases ?? []
@@ -290,7 +290,7 @@ describe("descriptor-driven automation execution", () => {
       });
 
       expect(result.exitCode).toBe(0);
-      expect(resolvedNames).toEqual(["ci63"]);
+      expect(resolvedNames).toEqual(["staging"]);
       expect(commands.map((command) => command.argv[1])).toEqual(["collect", "run"]);
       expect(commands[0]?.argv.at(-1)).toBe(result.manifestPath);
       expect(commands[1]?.argv.at(-1)).toBe(result.manifestPath);

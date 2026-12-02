@@ -19,7 +19,7 @@ import { renderXmindBuffer } from "../../cli/lib/cases/xmind/render.ts";
 
 const FEATURE = join(
   process.cwd(),
-  "workspace/dataAssets/features/v7.0.0/【岚图汽车】【数据资产】数据资产集成用例",
+  "workspace/dataAssets/features/v7.0.0/【甲客户】【数据资产】数据资产集成用例",
 );
 const CONTEXT = { version: "v6.4.9", featureKey: "dataAssets:v6.4.9/【数据质量】需求测试" };
 

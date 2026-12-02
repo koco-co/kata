@@ -700,7 +700,7 @@ const SQL_TABLE_CONTEXT =
 const STABLE_TABLE_TOKEN_RE =
   /\btest_table_\d+_c\d{4}(?:_(?:source|target|comparison|dimension)(?:_\d{2,})?)?\b/gi;
 const FILE_TOKEN_RE = /\b[^\s，,。；;、]+\.(?:csv|xlsx|xls|sql)\b/gi;
-/** 数据质量模块下的同级别平级菜单（岚图 ltqc 侧边栏）；tags 中只允许保留一个平级模块。 */
+/** 数据质量模块下的同级别平级菜单；tags 中只允许保留一个平级模块。 */
 const FLAT_DQ_MODULES = [
   "规则库配置",
   "规则集管理",
@@ -1075,7 +1075,7 @@ function lintBusinessPlaceholders(item: CaseItem): CaseContentViolation[] {
 
 /**
  * 平级模块校验：数据质量下的规则库配置/规则集管理/规则任务管理/校验结果查询/数据质量报告
- * 是同一级别的平级菜单（岚图 ltqc 侧边栏），tags 中只允许保留一个平级模块（用例核心操作模块）；
+ * 是同一级别的平级菜单，tags 中只允许保留一个平级模块（用例核心操作模块）；
  * 不得把流程中经过的其他平级模块串成层级链（如 [数据质量, 规则集管理, 规则任务管理, 校验结果查询]）。
  * 其他平级模块可放入功能细节 tag，但必须与核心模块同层级、不形成 数据质量→A→B→C 链。
  */

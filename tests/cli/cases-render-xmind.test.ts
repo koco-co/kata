@@ -25,19 +25,19 @@ describe("renderXmind", () => {
     const out = join(dir, "需求名.xmind");
     const aggregate: CasesFile = {
       meta: {
-        title: "泸州老窖定制化回归基线",
+        title: "甲客户定制化回归基线",
         case_module_id: "",
         layout: "requirements",
       },
       requirements: [
         {
           requirement_id: "13176",
-          title: "【泸州老窖】数据资产编码管理",
+          title: "【甲客户】数据资产编码管理",
           source: "禅道需求 13176",
         },
         {
           requirement_id: "16178",
-          title: "【泸州老窖】新增行级权限管控",
+          title: "【甲客户】新增行级权限管控",
           source: "禅道需求 16178",
         },
       ],
@@ -61,7 +61,7 @@ describe("renderXmind", () => {
     };
     await renderXmind(aggregate, out, "dataAssets", {
       version: "v7.0.0",
-      featureKey: "dataAssets:v7.0.0/【15911】【泸州老窖】【数据资产】泸州老窖定制化回归基线",
+      featureKey: "dataAssets:v7.0.0/【15911】【甲客户】【数据资产】甲客户定制化回归基线",
     });
     const zip = await JSZip.loadAsync(readFileSync(out));
     const content = zip.file("content.json");
@@ -70,8 +70,8 @@ describe("renderXmind", () => {
     expect(sheets[0].rootTopic.structureClass).toBe("org.xmind.ui.logic.right");
     const l1s = sheets[0].rootTopic.children.attached;
     expect(l1s.map((node: { title: string }) => node.title)).toEqual([
-      "【泸州老窖】数据资产编码管理",
-      "【泸州老窖】新增行级权限管控",
+      "【甲客户】数据资产编码管理",
+      "【甲客户】新增行级权限管控",
     ]);
     expect(l1s.map((node: { labels?: string[] }) => node.labels)).toEqual([
       ["(#13176)"],
@@ -95,11 +95,11 @@ describe("renderXmind", () => {
     const out = join(dir, "需求名.xmind");
     const aggregate: CasesFile = {
       meta: {
-        title: "【15911】【泸州老窖】【数据资产】资产定制化代码剥离",
+        title: "【15911】【甲客户】【数据资产】资产定制化代码剥离",
         requirement_id: "15911",
         case_module_id: "",
         layout: "requirements",
-        l1_title: "【泸州老窖】资产定制化代码剥离",
+        l1_title: "【甲客户】资产定制化代码剥离",
       },
       requirements: [
         {
@@ -109,7 +109,7 @@ describe("renderXmind", () => {
         },
         {
           requirement_id: "16178",
-          title: "【泸州老窖】新增行级权限管控",
+          title: "【甲客户】新增行级权限管控",
           source: "禅道需求 16178",
         },
       ],
@@ -132,7 +132,7 @@ describe("renderXmind", () => {
     };
     await renderXmind(aggregate, out, "dataAssets", {
       version: "v7.0.0",
-      featureKey: "dataAssets:v7.0.0/【15911】【泸州老窖】【数据资产】资产定制化代码剥离",
+      featureKey: "dataAssets:v7.0.0/【15911】【甲客户】【数据资产】资产定制化代码剥离",
     });
     const zip = await JSZip.loadAsync(readFileSync(out));
     const content = zip.file("content.json");
@@ -140,13 +140,13 @@ describe("renderXmind", () => {
     const sheets = JSON.parse(await content.async("string"));
     const l1s = sheets[0].rootTopic.children.attached;
     expect(l1s.map((node: { title: string }) => node.title)).toEqual([
-      "【泸州老窖】资产定制化代码剥离",
+      "【甲客户】资产定制化代码剥离",
     ]);
     expect(l1s[0].labels).toEqual(["(#15911)"]);
     const l2s = l1s[0].children.attached;
     expect(l2s.map((node: { title: string }) => node.title)).toEqual([
       "【数据资产目录】数据资产编码管理",
-      "【泸州老窖】新增行级权限管控",
+      "【甲客户】新增行级权限管控",
     ]);
     expect(l2s.map((node: { labels?: string[] }) => node.labels)).toEqual([
       ["(#13176)"],

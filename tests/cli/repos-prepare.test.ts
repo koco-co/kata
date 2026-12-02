@@ -60,7 +60,7 @@ repos:
     path: .repos/group/data-assets
     branch: release/7.0
     modules: [数据质量]
-    customers: [岚图汽车]
+    customers: [甲客户]
     writable: false
 `);
     const repos = loadSourceRepos(root);

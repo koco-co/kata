@@ -66,8 +66,8 @@ export interface BugReport {
     framework?: string;
     java_version?: string;
     source_ref?: string;
-    tenant?: string; // 租户信息（如 DT_demo）
-    account?: string; // 账号信息（如 admin@dtstack.com / DrpEco_2020）
+    tenant?: string; // 租户信息（如 tenant-demo）
+    account?: string; // 账号信息（如 admin@example.com）
     datasource?: string; // 数据源信息（默认「无」）
   };
   code_location?: {

@@ -37,7 +37,7 @@ const YAML = `repos:
   - name: customltem/dt-center-assets
     project: dataAssets
     path: .repos/customltem/dt-center-assets
-    branch: release_6.3.x_ltqc
+    branch: release_6.3.x_tenant-a
     modules: ["*"]
     customers: ["*"]
     description: 数据资产后端
@@ -51,7 +51,7 @@ const YAML = `repos:
   - name: customltem/dt-insight-studio
     project: dataAssets
     path: .repos/customltem/dt-insight-studio
-    branch: dataAssets/release_6.3.x_ltqc
+    branch: dataAssets/release_6.3.x_tenant-a
     modules: ["*"]
     customers: ["*"]
     writable: true
@@ -77,7 +77,7 @@ describe("loadSourceRepos", () => {
     expect(repos[0]).toMatchObject({
       name: "customltem/dt-center-assets",
       project: "dataAssets",
-      branch: "release_6.3.x_ltqc",
+      branch: "release_6.3.x_tenant-a",
       writable: false,
     });
     expect(repos[1]?.writable).toBe(false);

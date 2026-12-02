@@ -102,7 +102,7 @@ describe("automation executor platform environment", () => {
     const cookieHeaders: string[] = [];
     const privateConfig = config();
 
-    const overlay = await resolveAutomationExecutorEnv("ci63", {
+    const overlay = await resolveAutomationExecutorEnv("staging", {
       repoRoot: root,
       config: privateConfig,
       fetchImpl: resolvedFetch(cookieHeaders),
@@ -131,7 +131,7 @@ describe("automation executor platform environment", () => {
       safety: { allowWrite: boolean };
     };
     expect(context.schemaVersion).toBe(2);
-    expect(context.env).toBe("ci63");
+    expect(context.env).toBe("staging");
     expect(context.urls.baseUrl).toBe(privateConfig.url);
     expect(context.tenant.name).toBe("tenant-a");
     expect(context.projects).toEqual({
@@ -184,7 +184,7 @@ describe("automation executor platform environment", () => {
 
     let message = "";
     try {
-      await resolveAutomationExecutorEnv("ci63", {
+      await resolveAutomationExecutorEnv("staging", {
         repoRoot: root,
         config: config(secret),
         fetchImpl,
@@ -205,7 +205,7 @@ describe("automation executor platform environment", () => {
     let requests = 0;
     let message = "";
     try {
-      await resolveAutomationExecutorEnv("ci63", {
+      await resolveAutomationExecutorEnv("staging", {
         repoRoot: root,
         config: config(secret),
         fetchImpl: fetchMock(async () => {

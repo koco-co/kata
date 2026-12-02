@@ -21,12 +21,12 @@ describe("cases serialize automation env", () => {
     const parsed = parseCasesYaml(
       YAML.replace(
         'case_module_id: "12345"',
-        'case_module_id: "12345"\n  automation_env: ltqc-dev',
+        'case_module_id: "12345"\n  automation_env: staging-dev',
       ),
     );
     const serialized = serializeCasesYaml(parsed);
     expect(serialized).toContain("feature_id: stable-feature\n  project_id: data-assets\n");
-    expect(serialized).toContain("automation_env: ltqc-dev");
+    expect(serialized).toContain("automation_env: staging-dev");
   });
 
   it("serializes canonical automation fields in stable order", () => {
@@ -62,8 +62,8 @@ describe("cases serialize automation env", () => {
   });
 
   it("rewrites only meta.automation_env and preserves the rest of the document", () => {
-    const updated = setAutomationEnv(YAML, "ltqc-lindorm-dev");
-    expect(updated).toContain("automation_env: ltqc-lindorm-dev");
+    const updated = setAutomationEnv(YAML, "staging-dev");
+    expect(updated).toContain("automation_env: staging-dev");
     expect(updated).toContain('case_module_id: "12345"');
     expect(updated).toContain("C0001");
     expect(setAutomationEnv(updated, "")).not.toContain("automation_env");

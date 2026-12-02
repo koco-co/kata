@@ -517,13 +517,13 @@ describe("kata knowledge read", () => {
       "--status",
       "observed",
       "--title",
-      "岚图数据质量规范",
+      "甲客户数据质量规范",
       "--body",
-      "# 岚图表单配置",
+      "# 甲客户表单配置",
       "--source",
       "tests/knowledge-cli.test.ts",
       "--customer",
-      "ltqc",
+      "tenant-a",
     ]);
     expect(w.status).toBe(0);
     const file = join(
@@ -532,12 +532,12 @@ describe("kata knowledge read", () => {
       "dataAssets",
       "knowledge",
       "standards",
-      "ltqc",
-      "岚图数据质量规范.md",
+      "tenant-a",
+      "甲客户数据质量规范.md",
     );
     expect(existsSync(file)).toBe(true);
 
-    // ltqc 客户可读到该条目(standard 默认含 observed)
+    // tenant-a 客户可读到该条目(standard 默认含 observed)
     const r = kata(root, [
       "knowledge",
       "read",
@@ -546,14 +546,14 @@ describe("kata knowledge read", () => {
       "--type",
       "standard",
       "--customer",
-      "ltqc",
+      "tenant-a",
       "--json",
     ]);
     expect(r.status).toBe(0);
     const out = JSON.parse(r.stdout);
-    expect(out.entries.map((e: { title: string }) => e.title)).toContain("岚图数据质量规范");
+    expect(out.entries.map((e: { title: string }) => e.title)).toContain("甲客户数据质量规范");
 
-    // default 客户不应读到 ltqc 专属条目
+    // default 客户不应读到 tenant-a 专属条目
     const rd = kata(root, [
       "knowledge",
       "read",
@@ -567,7 +567,7 @@ describe("kata knowledge read", () => {
     ]);
     expect(rd.status).toBe(0);
     const outD = JSON.parse(rd.stdout);
-    expect(outD.entries.map((e: { title: string }) => e.title)).not.toContain("岚图数据质量规范");
+    expect(outD.entries.map((e: { title: string }) => e.title)).not.toContain("甲客户数据质量规范");
   });
 
   it("standard type requires --customer", () => {
@@ -611,7 +611,7 @@ describe("kata knowledge read", () => {
       "--source",
       "tests/knowledge-cli.test.ts",
       "--customer",
-      "ltqc",
+      "tenant-a",
     ]);
     expect(w1.status).toBe(0);
     // 第二次写入完全不同的正文(正常情况会触发拼接,standard 应整篇覆盖)
@@ -631,7 +631,7 @@ describe("kata knowledge read", () => {
       "--source",
       "tests/knowledge-cli.test.ts",
       "--customer",
-      "ltqc",
+      "tenant-a",
     ]);
     expect(w2.status).toBe(0);
     const file = join(
@@ -640,7 +640,7 @@ describe("kata knowledge read", () => {
       "dataAssets",
       "knowledge",
       "standards",
-      "ltqc",
+      "tenant-a",
       "覆盖测试规范.md",
     );
     const content = readFileSync(file, "utf8");

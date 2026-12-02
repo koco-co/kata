@@ -36,11 +36,11 @@ describe("features resolve", () => {
       ...base,
       root,
       featureVersion: "v7.0.0",
-      customer: "泸州老窖",
+      customer: "甲客户",
       requirementId: "15911",
     });
     expect(result.zone).toBe("active");
-    expect(result.relative_path).toBe("v7.0.0/【15911】【泸州老窖】【数据质量】测试需求");
+    expect(result.relative_path).toBe("v7.0.0/【15911】【甲客户】【数据质量】测试需求");
     expect(result.feature_key).toBe(`dataAssets:${result.relative_path}`);
     expect(existsSync(join(result.featureDir, "metadata.yaml"))).toBe(false);
   });

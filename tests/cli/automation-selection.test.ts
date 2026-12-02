@@ -64,14 +64,14 @@ describe("automation execution selection", () => {
           state: "active",
           business: "        policy: not_applicable\n        reason: 只读核对页面，不创建业务记录",
         }),
-      "  automation_env: ci63\n",
+      "  automation_env: staging\n",
     );
 
     expect(selectAutomationExecution(featureDir)).toEqual({
       projectId: "data-assets",
       featureId: "automation-selection-contract",
       executorId: "playwright-web-ui",
-      automationEnv: "ci63",
+      automationEnv: "staging",
       cases: [
         {
           feature_id: "automation-selection-contract",

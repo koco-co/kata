@@ -57,9 +57,9 @@ describe("parseCasesYaml", () => {
   });
   it("parses and normalizes an optional automation env", () => {
     const withEnv = parseCasesYaml(
-      GOOD.replace('case_module_id: ""', 'case_module_id: ""\n  automation_env: ltqc-lindorm-dev'),
+      GOOD.replace('case_module_id: ""', 'case_module_id: ""\n  automation_env: staging-dev'),
     );
-    expect(withEnv.meta.automation_env).toBe("ltqc-lindorm-dev");
+    expect(withEnv.meta.automation_env).toBe("staging-dev");
     expect(validateCases(withEnv)).toEqual([]);
     expect(parseCasesYaml(GOOD).meta.automation_env).toBeUndefined();
   });
@@ -226,13 +226,13 @@ describe("parseCasesYaml", () => {
   it("parses an explicit requirements aggregate and preserves requirement links", () => {
     const aggregate = `
 meta:
-  title: 泸州老窖定制化回归基线
-  l1_title: 【泸州老窖】资产定制化代码剥离
+  title: 甲客户定制化回归基线
+  l1_title: 【甲客户】资产定制化代码剥离
   case_module_id: ""
   layout: requirements
 requirements:
   - requirement_id: "16178"
-    title: 【泸州老窖】新增行级权限管控
+    title: 【甲客户】新增行级权限管控
     source: 禅道需求 16178
 cases:
   - case_id: C0001
@@ -245,9 +245,9 @@ cases:
 `;
     const f = parseCasesYaml(aggregate);
     expect(f.meta.layout).toBe("requirements");
-    expect(f.meta.l1_title).toBe("【泸州老窖】资产定制化代码剥离");
+    expect(f.meta.l1_title).toBe("【甲客户】资产定制化代码剥离");
     expect(f.requirements).toEqual([
-      { requirement_id: "16178", title: "【泸州老窖】新增行级权限管控", source: "禅道需求 16178" },
+      { requirement_id: "16178", title: "【甲客户】新增行级权限管控", source: "禅道需求 16178" },
     ]);
     expect(f.cases[0].requirement_id).toBe("16178");
     expect(validateCases(f)).toEqual([]);

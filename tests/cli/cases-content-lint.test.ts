@@ -1349,7 +1349,7 @@ BASH
     const dependencyNote = testCase({
       precondition: `1) 授权数据源：\${DataSourceA}
 2) 数据源类型：StarRocks3.x
-3) 环境依赖：测试环境已部署 zszq 自定义调度日期后端迁移（PeriodType 新增周期 6）`,
+3) 环境依赖：测试环境已部署 tenant-b 自定义调度日期后端迁移（PeriodType 新增周期 6）`,
       steps: [{ action: "进入【数据质量 → 规则配置】页面", expected: "进入成功" }],
     });
     const rules = lintCaseContent(doc(dependencyNote), config).map((entry) => entry.rule);

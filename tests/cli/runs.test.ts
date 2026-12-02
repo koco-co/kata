@@ -161,10 +161,10 @@ describe("runs execution contract", () => {
   it("preserves run variables through kata env run child filtering", () => {
     const { root } = createProjectRoot();
     const childEnv = buildPlatformEnvChildEnv(
-      "ci63",
+      "staging",
       {
         schemaVersion: 2,
-        env: "ci63",
+        env: "staging",
         urls: {
           baseUrl: "https://platform.example.test/",
           assetsBaseUrl: "https://platform.example.test/",
@@ -202,8 +202,8 @@ describe("runs execution contract", () => {
   it("passes an explicit project without inventing a default", () => {
     const { root } = createProjectRoot();
     const childEnv = buildPlatformEnvChildEnv(
-      "ci63",
-      { env: "ci63" } as ResolvedPlatformEnv,
+      "staging",
+      { env: "staging" } as ResolvedPlatformEnv,
       { repoRoot: root, project: "customerProject" },
       {},
     );

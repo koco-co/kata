@@ -37,7 +37,7 @@ describe("TUI registry", () => {
       created: [],
       updated: [],
       unchanged: [
-        `${root}/workspace/dataAssets/features/v7.0.0/【15911】【泸州老窖】【数据资产】资产定制化代码剥离/cases/exports/资产定制化代码剥离.xmind`,
+        `${root}/workspace/dataAssets/features/v7.0.0/【15911】【甲客户】【数据资产】资产定制化代码剥离/cases/exports/资产定制化代码剥离.xmind`,
       ],
       deleted: [],
     });

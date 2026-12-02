@@ -23,7 +23,7 @@ describe("report path guards", () => {
   });
 
   it("accepts valid slug and yyyymm", () => {
-    expect(codeOf(() => assertReportSlug("ci63-baseline-2026"))).toBeUndefined();
+    expect(codeOf(() => assertReportSlug("staging-baseline-2026"))).toBeUndefined();
     expect(codeOf(() => assertReportSlug("a1"))).toBeUndefined();
     expect(codeOf(() => assertYyyymm("202607"))).toBeUndefined();
     expect(codeOf(() => assertYyyymm("209912"))).toBeUndefined();
