@@ -1,12 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import {
   lintCaseContent,
   lintCaseYamlSource,
   loadCasesLintConfig,
-  resolveCaseCustomer,
 } from "../../cli/lib/cases/content-lint.ts";
 import { parseCasesYaml, validateCases } from "../../cli/lib/cases/parse.ts";
 import type { CaseItem, CasesFile } from "../../cli/lib/cases/types.ts";
@@ -1140,7 +1137,9 @@ output_file="test_table_16178_c0001.sql"
       ],
     });
     expect(
-      lintCaseContent(doc(monitorTask), config, "ltqc").map((item) => item.rule),
+      lintCaseContent(doc(monitorTask), config, { presets: ["data-platform"] }).map(
+        (item) => item.rule,
+      ),
     ).not.toContain("case_partition_fixture");
 
     const standardCheck = testCase({
@@ -1294,64 +1293,22 @@ output_file="test_table_16178_c0001.sql"
     expect(lintCaseContent(doc(item), config)).toEqual([]);
   });
 
-  it("rejects fixed query results when sampling is enabled", () => {
-    const item = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则库配置】页面", expected: "进入成功" },
-        {
-          action: `新建监控任务：
-* 规则名称：RuleA
-* 选择数据源：\${DataSourceA}
-* 选择数据库：\${SchemaA}
-* 选择数据表：test_table_16178_c0001
-抽样检查设置：百分比抽样50%`,
-          expected: "进入「监控规则」步骤",
-        },
-        {
-          action: "执行SQL任务校验",
-          expected: `执行SQL：SELECT vin, month, sales FROM test_table_16178_c0001 WHERE vin = 'B';
-查询结果：3 行，即 2026-01/80、2026-02/95、2026-03/90`,
-        },
-      ],
-    });
-    const concreteRules = lintCaseContent(doc(item), config).map((entry) => entry.rule);
-    expect(concreteRules).toContain("case_sampling_query_result");
-
-    item.steps[2] = {
-      action: "执行SQL任务校验",
-      expected: `执行SQL：SELECT vin, month, sales FROM test_table_16178_c0001 WHERE vin = 'B';
-已开启抽样检查设置，实际结果 ≤ 查询结果`,
-    };
-    const genericRules = lintCaseContent(doc(item), config).map((entry) => entry.rule);
-    expect(genericRules).not.toContain("case_sampling_query_result");
-    expect(genericRules).not.toContain("case_sql_expected");
-  });
-
-  it("rejects pure API cases from the functional suite without removing generic executor support", () => {
-    const item = testCase({
+  it("accepts API executor cases and skips data-platform SQL/partition rules when preset is disabled", () => {
+    const apiCase = testCase({
+      title: "验证【订单管理】-【分区账单接口】查询分区账单，返回账单明细列表",
+      precondition: "1) 已创建状态为「已支付」的订单 OrderA",
       automation: {
         effects: { platform_write: false },
         business_record: { policy: "not_applicable", reason: "只读接口检查不产生业务记录" },
         implementations: [{ executor: "request-api", state: "active" }],
       },
     });
-    expect(lintCaseContent(doc(item), config).map((entry) => entry.rule)).toContain(
-      "case_pure_api",
-    );
-
-    const automation = item.automation;
-    if (automation === undefined) throw new Error("expected automation contract");
-    item.automation = {
-      effects: automation.effects,
-      business_record: automation.business_record,
-      implementations: [
-        { executor: "request-api", state: "active" },
-        { executor: "playwright-web-ui", state: "planned" },
-      ],
-    };
-    expect(lintCaseContent(doc(item), config).map((entry) => entry.rule)).not.toContain(
-      "case_pure_api",
-    );
+    expect(lintCaseContent(doc(apiCase), config, { presets: [] })).toEqual([]);
+    expect(
+      lintCaseContent(doc(apiCase), config, { presets: ["data-platform"] }).map(
+        (entry) => entry.rule,
+      ),
+    ).toContain("case_partition_fixture");
   });
 
   it("rejects config actions and rule detail declarations in preconditions", () => {
@@ -1386,309 +1343,6 @@ BASH
 6) 复制 test_table_16178_c0001.sql 的内容，在 \${DataSourceA} 对应平台或底层执行`,
     });
     expect(lintCaseContent(doc(item), config)).toEqual([]);
-  });
-
-  it("requires a complete rule set form in the new rule set action", () => {
-    const missing = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则集管理】页面", expected: "进入成功" },
-        {
-          action: `点击「新建规则集」，填写规则集名称「RuleSetA」，选择 \${DataSourceA}、\${SchemaA}、test_table_16178_c0001`,
-          expected: "进入规则配置步骤",
-        },
-      ],
-    });
-    const rules = lintCaseContent(doc(missing), config, "ltqc").map((entry) => entry.rule);
-    expect(rules).toContain("case_rule_set_form");
-    const violation = lintCaseContent(doc(missing), config, "ltqc").find(
-      (entry) => entry.rule === "case_rule_set_form",
-    );
-    expect(violation?.message).toContain("缺少配置项");
-    expect(violation?.message).toContain("规则集描述");
-
-    const complete = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则集管理】页面", expected: "进入成功" },
-        {
-          action: `点击「新建规则集」，配置如下：
-* 规则集名称：RuleSetA
-* 选择数据源：\${DataSourceA}
-* 选择数据库：\${SchemaA}
-* 选择数据表：test_table_16178_c0001
-规则集描述：维度字段验证
-点击「下一步」`,
-          expected: "进入规则配置步骤，基础信息回显规则集名称、描述、数据源、数据库和数据表",
-        },
-      ],
-    });
-    expect(lintCaseContent(doc(complete), config, "ltqc").map((entry) => entry.rule)).not.toContain(
-      "case_rule_set_form",
-    );
-  });
-
-  it("requires a complete schedule form in the schedule action", () => {
-    const missing = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        {
-          action: "配置「调度属性」，设置「规则拼接包」为「10」，保存规则",
-          expected: "规则保存成功",
-        },
-      ],
-    });
-    const rules = lintCaseContent(doc(missing), config, "ltqc").map((entry) => entry.rule);
-    expect(rules).toContain("case_schedule_form");
-    const violation = lintCaseContent(doc(missing), config, "ltqc").find(
-      (entry) => entry.rule === "case_schedule_form",
-    );
-    expect(violation?.message).toContain("缺少配置项");
-    expect(violation?.message).toContain("调度周期");
-
-    const complete = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        {
-          action: `配置调度属性：
-* 调度周期：手动触发
-* 规则拼接包：10
-* 资源组：默认资源组
-* 超时时间：不限制
-告警方式：无
-无需生成报告：不勾选
-报告名称：质量报告A`,
-          expected: "调度属性配置完成，规则任务保存成功，执行周期为手动触发",
-        },
-      ],
-    });
-    expect(lintCaseContent(doc(complete), config, "ltqc").map((entry) => entry.rule)).not.toContain(
-      "case_schedule_form",
-    );
-  });
-
-  it("requires mandatory * markers and full fields in the monitor object form", () => {
-    const noStar = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        {
-          action: `配置监控对象：
-数据源：\${DataSourceA}
-数据库：\${SchemaA}
-数据表：test_table_16178_c0001
-点击「下一步」`,
-          expected: "进入「监控规则」步骤",
-        },
-      ],
-    });
-    const starRules = lintCaseContent(doc(noStar), config, "ltqc").map((entry) => entry.rule);
-    expect(starRules).toContain("case_monitor_object_form");
-    const starViolation = lintCaseContent(doc(noStar), config, "ltqc").find(
-      (entry) => entry.rule === "case_monitor_object_form",
-    );
-    expect(starViolation?.message).toContain("缺少必填 * 标志");
-    expect(starViolation?.message).toContain("数据源");
-
-    const missingField = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        {
-          action: `配置监控对象：
-* 数据源：\${DataSourceA}
-* 数据表：test_table_16178_c0001
-点击「下一步」`,
-          expected: "进入「监控规则」步骤",
-        },
-      ],
-    });
-    const missingRules = lintCaseContent(doc(missingField), config, "ltqc").map(
-      (entry) => entry.rule,
-    );
-    expect(missingRules).toContain("case_monitor_object_form");
-    const missingViolation = lintCaseContent(doc(missingField), config, "ltqc").find(
-      (entry) => entry.rule === "case_monitor_object_form",
-    );
-    expect(missingViolation?.message).toContain("缺少配置项");
-    expect(missingViolation?.message).toContain("数据库");
-
-    const complete = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        {
-          action: `配置监控对象：
-* 数据源：\${DataSourceA}
-* 数据库：\${SchemaA}
-* 数据表：test_table_16178_c0001
-点击「下一步」`,
-          expected: "进入「监控规则」步骤",
-        },
-      ],
-    });
-    expect(lintCaseContent(doc(complete), config, "ltqc").map((entry) => entry.rule)).not.toContain(
-      "case_monitor_object_form",
-    );
-  });
-
-  it("requires the full monitor task form with rule name and optional partition/sampling fields", () => {
-    const missingTask = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        {
-          action: `新建规则任务：
-* 选择数据源：\${DataSourceA}
-* 选择数据库：\${SchemaA}
-* 选择数据表：test_table_16178_c0001
-点击「下一步」`,
-          expected: "进入「监控规则」步骤",
-        },
-      ],
-    });
-    const rules = lintCaseContent(doc(missingTask), config, "ltqc").map((entry) => entry.rule);
-    expect(rules).toContain("case_monitor_task_form");
-    const violation = lintCaseContent(doc(missingTask), config, "ltqc").find(
-      (entry) => entry.rule === "case_monitor_task_form",
-    );
-    expect(violation?.message).toContain("缺少配置项");
-    expect(violation?.message).toContain("规则名称");
-
-    const completeTask = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        {
-          action: `新建规则任务：
-* 规则名称：TaskA
-* 选择数据源：\${DataSourceA}
-* 选择数据库：\${SchemaA}
-* 选择数据表：test_table_16178_c0001
-选择分区：空
-抽样检查设置：空
-点击「下一步」`,
-          expected: "进入「监控规则」步骤",
-        },
-      ],
-    });
-    expect(
-      lintCaseContent(doc(completeTask), config, "ltqc").map((entry) => entry.rule),
-    ).not.toContain("case_monitor_task_form");
-  });
-
-  it("requires rule package import form with package and type", () => {
-    const missingImport = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        { action: "点击「引入规则包」，选择 RuleSetA 的规则包 packA", expected: "规则包展示成功" },
-      ],
-    });
-    const rules = lintCaseContent(doc(missingImport), config, "ltqc").map((entry) => entry.rule);
-    expect(rules).toContain("case_rule_package_import");
-    const violation = lintCaseContent(doc(missingImport), config, "ltqc").find(
-      (entry) => entry.rule === "case_rule_package_import",
-    );
-    expect(violation?.message).toContain("缺少配置项");
-    expect(violation?.message).toContain("规则包");
-
-    const completeImport = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则任务管理】页面", expected: "进入成功" },
-        {
-          action: `引入规则包：
-* 规则包：packA
-* 规则类型：全部
-点击「引入」并「确定」`,
-          expected: "规则包区域展示 packA，规则行数量为 1",
-        },
-      ],
-    });
-    expect(
-      lintCaseContent(doc(completeImport), config, "ltqc").map((entry) => entry.rule),
-    ).not.toContain("case_rule_package_import");
-  });
-
-  it("applies zszq monitor object fields by default and does not mis-apply ltqc 数据库", () => {
-    // zszq（标品）监控对象：规则名称/选择数据源/选择数据表必填带 *；无「数据库」字段。
-    const complete = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则配置】页面", expected: "进入成功" },
-        {
-          action: `配置监控对象：
-* 规则名称：RuleA
-* 选择数据源：\${DataSourceA}
-* 选择数据表：test_table_16212_c0001
-点击「下一步」`,
-          expected: "进入「监控规则」步骤",
-        },
-      ],
-    });
-    // 默认 zszq：不强制「数据库」字段。
-    expect(lintCaseContent(doc(complete), config).map((entry) => entry.rule)).not.toContain(
-      "case_monitor_object_form",
-    );
-    // 缺「规则名称」时按 zszq 字段集报缺失。
-    const missingName = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则配置】页面", expected: "进入成功" },
-        {
-          action: `配置监控对象：
-* 选择数据源：\${DataSourceA}
-* 选择数据表：test_table_16212_c0001
-点击「下一步」`,
-          expected: "进入「监控规则」步骤",
-        },
-      ],
-    });
-    const rules = lintCaseContent(doc(missingName), config).map((entry) => entry.rule);
-    expect(rules).toContain("case_monitor_object_form");
-    const violation = lintCaseContent(doc(missingName), config).find(
-      (entry) => entry.rule === "case_monitor_object_form",
-    );
-    expect(violation?.message).toContain("缺少配置项");
-    expect(violation?.message).toContain("规则名称");
-  });
-
-  it("applies zszq schedule and rule set fields with 生效日期/校验数据源 baseline", () => {
-    // zszq 调度：仅调度周期必填；生效日期/告警方式可空。
-    const schedule = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则配置】页面", expected: "进入成功" },
-        {
-          action: `配置调度属性：
-* 调度周期：自定义调度日期
-自定义调度日期：调度日历A
-点击「保存」`,
-          expected: "Toast提示:「保存成功」",
-        },
-      ],
-    });
-    expect(lintCaseContent(doc(schedule), config).map((entry) => entry.rule)).not.toContain(
-      "case_schedule_form",
-    );
-    // 缺「调度周期」时报缺失。
-    const noPeriod = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则配置】页面", expected: "进入成功" },
-        { action: "配置调度属性：自定义调度日期：调度日历A", expected: "保存成功" },
-      ],
-    });
-    expect(
-      lintCaseContent(doc(noPeriod), config).find((entry) => entry.rule === "case_schedule_form")
-        ?.message,
-    ).toContain("调度周期");
-
-    // zszq 规则集基础信息：规则集名称/校验数据源/规则集描述（无 选择数据库/选择数据表）。
-    const ruleSet = testCase({
-      steps: [
-        { action: "进入【数据质量 → 规则配置】页面", expected: "进入成功" },
-        {
-          action: `新建规则集：
-* 规则集名称：RuleSetA
-* 校验数据源：\${DataSourceA}
-规则集描述：空
-点击「下一步」`,
-          expected: "进入规则内容步骤",
-        },
-      ],
-    });
-    expect(lintCaseContent(doc(ruleSet), config).map((entry) => entry.rule)).not.toContain(
-      "case_rule_set_form",
-    );
   });
 
   it("blocks delivery/deployment/migration status notes in preconditions", () => {
@@ -1762,27 +1416,6 @@ BASH
     expect(lintCaseContent(doc(explicit), config).map((entry) => entry.rule)).not.toContain(
       "case_template_placeholder",
     );
-  });
-
-  it("resolves customer from feature dir name and infers ltqc from case content when no marker", () => {
-    expect(resolveCaseCustomer("/p/【15913】【岚图汽车】【数据质量】x")).toBe("ltqc");
-    expect(resolveCaseCustomer("/p/【16212】【浙商证券】【数据质量】x")).toBe("zszq");
-    expect(resolveCaseCustomer("/p/【16208】【标品】【数据标准】x")).toBe("zszq");
-    // 无显式客户标识：内容含 ltqc 专属菜单/字段视为 ltqc。
-    const dir = mkdtempSync(join(tmpdir(), "kata-customer-"));
-    try {
-      const cases = join(dir, "cases");
-      mkdirSync(cases);
-      writeFileSync(
-        join(cases, "cases.yaml"),
-        "cases:\n  - title: 验证【规则任务管理】新建规则任务\n",
-      );
-      expect(resolveCaseCustomer(dir)).toBe("ltqc");
-      writeFileSync(join(cases, "cases.yaml"), "cases:\n  - title: 验证【任务查询】查看实例\n");
-      expect(resolveCaseCustomer(dir)).toBe("zszq");
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
   });
 
   it("attaches case id and title to per-case content violations", () => {

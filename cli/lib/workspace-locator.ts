@@ -1,6 +1,22 @@
-import { existsSync, lstatSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
+import { parse } from "yaml";
 import type { ProjectPaths } from "./types.ts";
+
+const ENGINE_ROOT = resolve(import.meta.dir, "../..");
+
+export interface WorkspaceManifestProject {
+  root_name?: string;
+  zentao_module_id?: string;
+  presets?: string[];
+}
+
+export interface WorkspaceManifest {
+  schema_version?: number;
+  default_project?: string;
+  presets?: string[];
+  projects?: Record<string, WorkspaceManifestProject>;
+}
 
 function isDirectory(path: string): boolean {
   try {
@@ -22,14 +38,22 @@ function isRepoRoot(dir: string): boolean {
   return isDirectory(join(dir, "workspace")) && existsSync(join(dir, "package.json"));
 }
 
-export function workspaceRoot(root: string): string {
-  return process.env.KATA_WORKSPACE_ROOT ?? join(root, "workspace");
+/** Walk up from startDir to find an independent user workspace initialized via `kata init` (`kata.yaml`). */
+export function findStandaloneWorkspaceDir(startDir: string = process.cwd()): string | undefined {
+  let dir = resolve(startDir);
+  for (;;) {
+    if (!dir.split(sep).includes(".repos") && existsSync(join(dir, "kata.yaml"))) {
+      return dir;
+    }
+    const parent = resolve(dir, "..");
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
 }
 
 function findRepoRoot(startDir: string): string | undefined {
   let dir = resolve(startDir);
   for (;;) {
-    // .repos/ 下的克隆仓库可能自带 workspace/ 与 package.json，是伪根，继续向上
     if (isRepoRoot(dir) && !dir.split(sep).includes(".repos")) return dir;
     const parent = resolve(dir, "..");
     if (parent === dir) return undefined;
@@ -37,7 +61,48 @@ function findRepoRoot(startDir: string): string | undefined {
   }
 }
 
-/** Locate the repo root by walking up from cwd, then fall back to the linked script. */
+/** Return the Kata engine installation root (used for built-in policies, templates, and executors). */
+export function engineRoot(): string {
+  return ENGINE_ROOT;
+}
+
+/** Locate the active workspace directory (`KATA_WORKSPACE_ROOT`, standalone `kata.yaml`, or `<root>/workspace`). */
+export function workspaceRoot(root?: string): string {
+  if (process.env.KATA_WORKSPACE_ROOT) return process.env.KATA_WORKSPACE_ROOT;
+  if (root !== undefined && resolve(root) !== ENGINE_ROOT) {
+    return join(root, "workspace");
+  }
+  const standalone = findStandaloneWorkspaceDir();
+  if (standalone) return join(standalone, "workspace");
+  return join(root ?? locateProjectRoot(), "workspace");
+}
+
+/** Load optional `kata.yaml` from the active workspace host directory. */
+export function loadWorkspaceManifest(root?: string): WorkspaceManifest | undefined {
+  const hostDir = dirname(workspaceRoot(root));
+  const manifestPath = join(hostDir, "kata.yaml");
+  if (!existsSync(manifestPath)) return undefined;
+  const raw = parse(readFileSync(manifestPath, "utf8"));
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  return raw as WorkspaceManifest;
+}
+
+/** Resolve enabled lint presets (such as `"data-platform"`) for one project. */
+export function resolveProjectPresets(project: string, root?: string): string[] {
+  const manifest = loadWorkspaceManifest(root);
+  if (!manifest) return [];
+  const merged = new Set<string>([
+    ...(Array.isArray(manifest.presets)
+      ? manifest.presets.filter((p) => typeof p === "string")
+      : []),
+    ...(Array.isArray(manifest.projects?.[project]?.presets)
+      ? (manifest.projects?.[project]?.presets?.filter((p) => typeof p === "string") ?? [])
+      : []),
+  ]);
+  return [...merged];
+}
+
+/** Locate the repo root by walking up from cwd, then fall back to the linked script or engine root. */
 export function locateProjectRoot(fromDir: string = process.cwd()): string {
   return locateProjectRootWithCandidates(fromDir, process.argv[1]);
 }
@@ -54,7 +119,7 @@ export function locateProjectRootWithCandidates(
       const fromEntry = findRepoRoot(dirname(resolvedEntry));
       if (fromEntry) return fromEntry;
     } catch {
-      // 入口脚本不可解析时保留原始错误语义。
+      // 入口脚本不可解析时保留回退行为。
     }
   }
   throw new Error("kata: 未找到仓库根(缺 workspace/ 与 package.json)");
@@ -63,9 +128,8 @@ export function locateProjectRootWithCandidates(
 /** Return canonical paths for a workspace project; throws if the project dir is absent. */
 export function locateProject(project: string, root?: string): ProjectPaths {
   validateProjectName(project);
-  const r = root ?? locateProjectRoot();
-  // KATA_WORKSPACE_ROOT 把 workspace/ 重定向到仓库外(私有工作区迁移); 不设则用 <root>/workspace
-  const projectDir = join(workspaceRoot(r), project);
+  const r = root ?? findStandaloneWorkspaceDir() ?? locateProjectRoot();
+  const projectDir = join(workspaceRoot(root), project);
   if (!isDirectory(projectDir)) throw new Error(`kata: 未知项目 ${project}(${projectDir} 不存在)`);
   return {
     root: r,
@@ -80,8 +144,7 @@ export function locateProject(project: string, root?: string): ProjectPaths {
 
 /** List canonical workspace project directories for project-wide read-only checks. */
 export function listWorkspaceProjects(root?: string): string[] {
-  const r = root ?? locateProjectRoot();
-  const dir = workspaceRoot(r);
+  const dir = workspaceRoot(root);
   if (!isDirectory(dir)) return [];
   return readdirSync(dir)
     .filter((name) => isDirectory(join(dir, name)))

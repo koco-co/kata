@@ -191,7 +191,7 @@ source_code:
       scripts: { check: string };
     };
     expect(packageJson.scripts.check).toBe(
-      "bun cli/bin/kata.ts repo lint --exit-code && bun cli/bin/kata.ts config validate --exit-code && bun cli/bin/kata.ts config docs --check && bun run test:knowledge-lint && bun run test:cases-lint && biome check .",
+      "bun cli/bin/kata.ts repo lint --exit-code && bun cli/bin/kata.ts config validate --tracked-only --exit-code && bun cli/bin/kata.ts config docs --check && bun run test:knowledge-lint && bun run test:cases-lint && biome check .",
     );
 
     const result = spawnSync(

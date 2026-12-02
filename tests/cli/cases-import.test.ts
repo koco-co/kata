@@ -151,7 +151,7 @@ describe("case format imports", () => {
             children: {
               attached: [
                 {
-                  title: "【江南布衣】任务发布支持更新表结构(#10147)",
+                  title: "【企业版】任务发布支持更新表结构(#10147)",
                   labels: ["(#15375)"],
                   children: {
                     attached: [
@@ -201,18 +201,18 @@ describe("case format imports", () => {
     );
     const result = await splitXmindCases({
       sourcePath,
-      project: "batchWorks",
+      project: "demo",
       version: "v6.4.5",
     });
     expect(result.feature_count).toBe(1);
     expect(result.skipped_count).toBe(1);
     expect(result.case_count).toBe(1);
     expect(result.entries[0].target_feature).toBe(
-      "v6.4.5/【15375】【江南布衣】【离线开发】任务发布支持更新表结构",
+      "v6.4.5/【15375】【企业版】【示例项目】任务发布支持更新表结构",
     );
     expect(result.entries[0].requirement_id).toBe("15375");
     expect(result.entries[0].case_module_id).toBe("10147");
-    expect(result.entries[0].file?.meta.title).toBe("【江南布衣】任务发布支持更新表结构");
+    expect(result.entries[0].file?.meta.title).toBe("【企业版】任务发布支持更新表结构");
     expect(result.entries[0].file?.meta.exports).toEqual(["任务发布支持更新表结构.xmind"]);
     expect(result.entries[0].file?.cases[0].tags).toEqual(["任务发布"]);
     expect(result.entries[0].file?.cases[0].steps[0]).toEqual({
@@ -266,14 +266,14 @@ describe("case format imports", () => {
       Buffer.from(await zip.generateAsync({ type: "nodebuffer" })),
     );
     const root = mkdtempSync(join(tmpdir(), "kata-split-root-"));
-    const featuresDir = join(root, "workspace", "batchWorks", "features");
-    const conflict = join(featuresDir, "v6.4.5", "【20001】【甲客户】【离线开发】需求甲");
+    const featuresDir = join(root, "workspace", "demo", "features");
+    const conflict = join(featuresDir, "v6.4.5", "【20001】【甲客户】【示例项目】需求甲");
     mkdirSync(conflict, { recursive: true });
     writeFileSync(join(conflict, "sentinel.txt"), "keep");
 
     await expect(
       runCasesSplitImport({
-        project: "batchWorks",
+        project: "demo",
         version: "v6.4.5",
         from: sourcePath,
         apply: true,
@@ -282,7 +282,7 @@ describe("case format imports", () => {
     ).rejects.toThrow(/冲突，未写入任何文件/);
 
     expect(readFileSync(join(conflict, "sentinel.txt"), "utf8")).toBe("keep");
-    expect(existsSync(join(featuresDir, "v6.4.5", "【20002】【乙客户】【离线开发】需求乙"))).toBe(
+    expect(existsSync(join(featuresDir, "v6.4.5", "【20002】【乙客户】【示例项目】需求乙"))).toBe(
       false,
     );
     expect(readdirSync(featuresDir).filter((name) => name.startsWith(".kata-import-"))).toEqual([]);
@@ -308,11 +308,11 @@ describe("case format imports", () => {
       Buffer.from(await zip.generateAsync({ type: "nodebuffer" })),
     );
     const root = mkdtempSync(join(tmpdir(), "kata-split-empty-root-"));
-    const featuresDir = join(root, "workspace", "batchWorks", "features");
+    const featuresDir = join(root, "workspace", "demo", "features");
     mkdirSync(featuresDir, { recursive: true });
 
     const report = await runCasesSplitImport({
-      project: "batchWorks",
+      project: "demo",
       version: "v6.4.5",
       from: sourcePath,
       apply: true,

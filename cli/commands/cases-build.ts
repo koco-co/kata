@@ -20,11 +20,7 @@ import {
   resolveModuleIdInteractively,
   selectBuildFormats,
 } from "../lib/cases/build-interactive.ts";
-import {
-  lintCaseContent,
-  loadCasesLintConfig,
-  resolveCaseCustomer,
-} from "../lib/cases/content-lint.ts";
+import { lintCaseContent, loadCasesLintConfig } from "../lib/cases/content-lint.ts";
 import { findCasesYaml } from "../lib/cases/find.ts";
 import {
   CASE_EXPORT_FORMATS,
@@ -53,7 +49,11 @@ import { collectFeatureIdOwners, p0RatioViolation } from "../lib/features-lint.t
 import { assertWritable } from "../lib/path-policy.ts";
 import { assertCaseDigestChain } from "../lib/prd.ts";
 import type { ProjectPaths } from "../lib/types.ts";
-import { locateProject, locateProjectRoot } from "../lib/workspace-locator.ts";
+import {
+  locateProject,
+  locateProjectRoot,
+  resolveProjectPresets,
+} from "../lib/workspace-locator.ts";
 
 export { findCasesYaml } from "../lib/cases/find.ts";
 
@@ -280,11 +280,12 @@ function preflightFeature(featureDir: string): {
     throw new Error(`用例校验未通过:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
   }
   assertFeatureIdUnique(featureDir, file.meta.feature_id);
-  const contentProblems = lintCaseContent(
-    file,
-    loadCasesLintConfig(locateProjectRoot()),
-    resolveCaseCustomer(featureDir),
-  );
+  const projectRoot = projectRootFromFeatureDir(featureDir);
+  const project = basename(projectRoot);
+  const presets = resolveProjectPresets(project, dirname(dirname(projectRoot)));
+  const contentProblems = lintCaseContent(file, loadCasesLintConfig(locateProjectRoot()), {
+    presets,
+  });
   if (contentProblems.length > 0) {
     throw new Error(
       `用例内容 lint 未通过:\n${contentProblems

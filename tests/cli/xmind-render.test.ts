@@ -1,4 +1,7 @@
 import { describe, expect, it } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import JSZip from "jszip";
 import type { CaseItem, CasesFile } from "../../cli/lib/cases/types.ts";
 import { renderXmindBuffer } from "../../cli/lib/cases/xmind/render.ts";
@@ -52,30 +55,38 @@ describe("L1 right layout", () => {
 });
 
 describe("root title builders", () => {
-  it("loads the tracked project mapping and builds the canonical title", () => {
-    expect(loadXmindProjectConfig("dataAssets")).toEqual({
-      root_name: "数据资产",
-      zentao_module_id: "23",
+  it("loads the tracked demo mapping without requiring a ZenTao module id", () => {
+    expect(loadXmindProjectConfig("demo")).toEqual({
+      root_name: "示例项目",
     });
-    expect(buildRootName("v6.4.11", "dataAssets")).toBe("数据资产v6.4.11迭代用例(#23)");
-    expect(buildRootName("v6.4.5", "batchWorks")).toBe("离线开发v6.4.5迭代用例(#24)");
+    expect(buildRootName("v1.0.0", "demo")).toBe("示例项目v1.0.0迭代用例");
+  });
+  it("falls back to project slug when unmapped and appends (#id) when zentao_module_id is set", () => {
+    expect(buildRootName("v2.1.0", "order-service")).toBe("order-servicev2.1.0迭代用例");
+    const host = mkdtempSync(join(tmpdir(), "kata-xmind-manifest-"));
+    mkdirSync(join(host, "workspace"), { recursive: true });
+    writeFileSync(
+      join(host, "kata.yaml"),
+      'schema_version: 1\nprojects:\n  billing:\n    root_name: 账单中心\n    zentao_module_id: "23"\n',
+    );
+    expect(buildRootName("v6.4.11", "billing", host)).toBe("账单中心v6.4.11迭代用例(#23)");
   });
   it("buildRootTitle delegates to the project mapping", () => {
     const meta = {
-      project_name: "dataAssets",
+      project_name: "demo",
       requirement_name: "需求A",
-      version: "v6.4.11",
+      version: "v1.0.0",
     };
-    expect(buildRootTitle(meta)).toBe("数据资产v6.4.11迭代用例(#23)");
+    expect(buildRootTitle(meta)).toBe("示例项目v1.0.0迭代用例");
   });
-  it("rejects an unmapped project instead of falling back to feature ids", () => {
+  it("rejects invalid path-like project names instead of accepting feature paths", () => {
     expect(() =>
       buildRootTitle({
         project_name: "v6.4.9/feature",
         requirement_name: "需求A",
         version: "v6.4.9",
       }),
-    ).toThrow(/未配置 XMind 项目映射/);
+    ).toThrow(/非法项目名/);
   });
 });
 

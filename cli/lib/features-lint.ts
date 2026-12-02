@@ -6,7 +6,6 @@ import {
   lintCaseContent,
   lintCaseYamlSource,
   loadCasesLintConfig,
-  resolveCaseCustomer,
 } from "./cases/content-lint.ts";
 import { parseCaseExportName } from "./cases/formats.ts";
 import { FEATURE_ID_RE } from "./cases/naming.ts";
@@ -20,7 +19,7 @@ import {
   resolveFeatureEntry,
 } from "./features-layout.ts";
 import { assertCaseDigestChain, lintPrdFeature } from "./prd.ts";
-import { locateProjectRoot } from "./workspace-locator.ts";
+import { locateProjectRoot, resolveProjectPresets } from "./workspace-locator.ts";
 
 export interface FeaturesLintContext {
   project: string;
@@ -28,6 +27,7 @@ export interface FeaturesLintContext {
   /** Kata repository root; may differ from an externally redirected workspace. */
   repoRoot?: string;
   featurePath?: string;
+  presets?: readonly string[];
 }
 
 /** One project-scoped feature path that declares an immutable feature identity. */
@@ -147,6 +147,7 @@ function lintCaseSources(
   envNames: string[],
   contentConfig: CasesLintConfig,
   featureIdOwners: FeatureIdOwners,
+  presets: readonly string[],
   violations: FeatureLintViolation[],
 ): void {
   const casesDir = join(dir, "cases");
@@ -272,7 +273,7 @@ function lintCaseSources(
           ...(caseId ? { case_id: caseId } : {}),
         });
       }
-      for (const violation of lintCaseContent(authored, contentConfig, resolveCaseCustomer(dir))) {
+      for (const violation of lintCaseContent(authored, contentConfig, { presets })) {
         violations.push({
           feature,
           rule: violation.rule,
@@ -316,6 +317,7 @@ export function runFeaturesLint(ctx: FeaturesLintContext): { violations: Feature
     ? [resolveFeatureEntry(featuresDir, ctx.featurePath)]
     : allEntries;
   const featureIdOwners = collectFeatureIdOwners(ctx);
+  const presets = ctx.presets ?? resolveProjectPresets(ctx.project, dirname(ctx.workspaceRoot));
 
   for (const entry of entries) {
     const feature = featureRelativePath(featuresDir, entry);
@@ -327,6 +329,7 @@ export function runFeaturesLint(ctx: FeaturesLintContext): { violations: Feature
       envNames,
       contentConfig,
       featureIdOwners,
+      presets,
       violations,
     );
     for (const legacy of ["prd.md", "requirement-notes.md", "test-points.md"]) {

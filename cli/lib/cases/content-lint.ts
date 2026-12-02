@@ -1,5 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { isMap, isScalar, isSeq, parse, parseDocument } from "yaml";
 import { lintSql } from "../automation/sql.ts";
 import { casesLintPath } from "../config-paths.ts";
@@ -79,8 +78,6 @@ const PYTHON_GENERATOR_RE = /python3 - <<'PY'/;
 const BASH_TERMINATOR_RE = /^BASH$/m;
 const PYTHON_TERMINATOR_RE = /^PY$/m;
 const BASH_SHEBANG_RE = /#!\/usr\/bin\/env bash/;
-const SAMPLING_SETTING_RE = /抽样检查设置[：:]\s*(?!关闭)/;
-const SAMPLING_QUERY_RESULT_RE = /查询结果[：:]\s*(?:\d+\s*行|[\d,，]+|NULL|null|即|具体|20\d\d)/;
 const OPAQUE_TEMPLATE_IDENTIFIER_RE = /\b[A-Za-z][A-Za-z0-9_]*Template\b/g;
 
 function strings(value: unknown): value is string[] {
@@ -1460,12 +1457,8 @@ function lintPartitionDataSplit(item: CaseItem): CaseContentViolation[] {
 
 function lintSqlExpected(item: CaseItem): CaseContentViolation[] {
   const violations: CaseContentViolation[] = [];
-  const samplingEnabled = semanticText(item).some((text) => SAMPLING_SETTING_RE.test(text));
   for (const step of item.steps) {
     if (!/(?:SQL.*(?:校验|验证)|(?:校验|验证).*SQL|任务校验)/i.test(step.action)) continue;
-    if (samplingEnabled && /已开启抽样检查设置[\s\S]*实际结果[^\n]*查询结果/.test(step.expected)) {
-      continue;
-    }
     if (/\bSELECT\b[\s\S]*查询结果[：:]/i.test(step.expected)) continue;
     violations.push(
       makeViolation(
@@ -1478,334 +1471,9 @@ function lintSqlExpected(item: CaseItem): CaseContentViolation[] {
   return violations;
 }
 
-function lintSamplingExpected(item: CaseItem): CaseContentViolation[] {
-  const violations: CaseContentViolation[] = [];
-  const samplingEnabled = semanticText(item).some((text) => SAMPLING_SETTING_RE.test(text));
-  if (!samplingEnabled) return violations;
-  for (const step of item.steps) {
-    if (!SAMPLING_QUERY_RESULT_RE.test(step.expected)) continue;
-    violations.push(
-      makeViolation(
-        "case_sampling_query_result",
-        "开启抽样检查设置时，预期中不得写固定查询行数或具体查询结果",
-        step.expected,
-        "将固定查询结果替换为「已开启抽样检查设置，实际结果 ≤ 查询结果」",
-      ),
-    );
-  }
-  return violations;
-}
-
-/** 表单 lint 按客户区分字段集：ltqc（岚图定制）与 zszq（标品）的监控对象/调度/规则集表单字段与必填项不同。 */
-export type CaseCustomer = "ltqc" | "zszq";
-
-/** 从 feature 目录路径/名称识别客户：含「岚图汽车」用 ltqc 字段集；含「浙商证券/标品」用 zszq；无显式标识时读用例内容推断。 */
-export function resolveCaseCustomer(featureDirOrName: string): CaseCustomer {
-  if (/【岚图汽车】/.test(featureDirOrName)) return "ltqc";
-  if (/【(?:浙商证券|标品)】/.test(featureDirOrName)) return "zszq";
-  return inferCaseCustomer(featureDirOrName);
-}
-
 /**
- * 由用例内容推断客户：出现 ltqc 专属菜单（规则集管理/规则任务管理/校验结果查询/数据质量报告）
- * 或 ltqc 专属字段（选择数据库）即视为 ltqc；否则按标品基线。读取失败时按 feature 目录名兜底。
- */
-function inferCaseCustomer(featureDir: string): CaseCustomer {
-  let text = featureDir;
-  try {
-    const casesDir = join(featureDir, "cases");
-    if (existsSync(casesDir)) {
-      const yamlNames = readdirSync(casesDir).filter((name) => name.endsWith(".yaml"));
-      for (const name of yamlNames) text += `\n${readFileSync(join(casesDir, name), "utf8")}`;
-    }
-  } catch {
-    // 非 feature 目录或不可读：仅按目录名文本判断。
-  }
-  return /(规则集管理|规则任务管理|校验结果查询|数据质量报告|选择数据库)/.test(text)
-    ? "ltqc"
-    : "zszq";
-}
-
-interface FormField {
-  label: string;
-  required: boolean;
-}
-
-type CustomerFormFields = {
-  monitorObject: FormField[];
-  schedule: FormField[];
-  monitorTask: FormField[];
-  ruleSet: FormField[];
-  rulePackageImport: FormField[];
-};
-
-/**
- * 客户表单字段集，顺序与前端一致。source 见 knowledge/modules/zszq-data-quality-forms.md
- * （zszq 源码 feat_6.0.x_zszq_16212）与 ltqc 实测；字段缺失只按 required 判缺失，可空项占位列出但顺序仍校验。
- */
-const CUSTOMER_FORM_FIELDS: Record<CaseCustomer, CustomerFormFields> = {
-  ltqc: {
-    // 岚图监控对象：数据源/数据库/数据表必填带 *（无规则名称；规则名称在新建规则任务表单）。
-    monitorObject: [
-      { label: "数据源", required: true },
-      { label: "数据库", required: true },
-      { label: "数据表", required: true },
-    ],
-    schedule: [
-      { label: "调度周期", required: true },
-      { label: "规则拼接包", required: true },
-      { label: "资源组", required: true },
-      { label: "超时时间", required: true },
-      { label: "告警方式", required: true },
-      { label: "无需生成报告", required: true },
-      { label: "报告名称", required: true },
-    ],
-    monitorTask: [
-      { label: "规则名称", required: true },
-      { label: "选择数据源", required: true },
-      { label: "选择数据库", required: true },
-      { label: "选择数据表", required: true },
-      { label: "选择分区", required: false },
-      { label: "抽样检查设置", required: false },
-    ],
-    ruleSet: [
-      { label: "规则集名称", required: true },
-      { label: "选择数据源", required: true },
-      { label: "选择数据库", required: true },
-      { label: "选择数据表", required: true },
-      { label: "规则集描述", required: true },
-    ],
-    rulePackageImport: [
-      { label: "规则包", required: true },
-      { label: "规则类型", required: true },
-    ],
-  },
-  zszq: {
-    // 标品监控对象：规则名称/选择数据源/选择数据表必填带 *；选择Schema 仅 TRINO/KINGBASEES8/SAPHANA1X 显示，
-    // 选择分区仅分区表显示，二者可空占位。无「数据库」字段。
-    monitorObject: [
-      { label: "规则名称", required: true },
-      { label: "选择数据源", required: true },
-      { label: "选择Schema", required: false },
-      { label: "选择数据表", required: true },
-      { label: "选择分区", required: false },
-    ],
-    // 标品调度：调度配置（调度周期/生效日期/周期专属组件）+ 告警配置；仅调度周期必填，生效日期/告警方式可空占位。
-    schedule: [
-      { label: "调度周期", required: true },
-      { label: "生效日期", required: false },
-      { label: "告警方式", required: false },
-    ],
-    // 标品无「新建监控任务」流程（规则配置即建即存），字段集为空不触发。
-    monitorTask: [],
-    // 标品规则集：基础信息 = 规则集名称/校验数据源/规则集描述；数据表经规则内容步 Excel 导入，不在基础信息。
-    ruleSet: [
-      { label: "规则集名称", required: true },
-      { label: "校验数据源", required: true },
-      { label: "规则集描述", required: true },
-    ],
-    // 标品规则集用「导入规则」从规则库导入，无「引入规则包」流程，字段集为空不触发。
-    rulePackageImport: [],
-  },
-};
-
-function formFieldList(fields: FormField[]): string {
-  return fields.map((field) => `${field.required ? "*" : ""}${field.label}`).join("、");
-}
-
-function formFieldFixList(fields: FormField[]): string {
-  return fields.map((field) => `${field.required ? "* " : ""}${field.label}：`).join("\n");
-}
-
-/** 已出现字段必须是期望字段集的子序列：可空字段缺席时仍保持相对顺序，不按索引对齐误报。 */
-function isOrderedSubsequence(present: string[], expected: string[]): boolean {
-  let matched = 0;
-  for (const label of expected) {
-    if (label === present[matched]) matched++;
-  }
-  return matched === present.length;
-}
-
-function lintMonitorObjectForm(action: string, fields: FormField[]): CaseContentViolation[] {
-  const violations: CaseContentViolation[] = [];
-  if (!/配置监控对象/.test(action)) return violations;
-
-  const missing: string[] = [];
-  const noStar: string[] = [];
-  const order: string[] = [];
-  for (const field of fields) {
-    if (!new RegExp(`(?:\\*\\s*)?${field.label}[：:]`).test(action)) {
-      if (field.required) missing.push(field.label);
-    } else {
-      order.push(field.label);
-      if (field.required && !new RegExp(`\\*\\s*${field.label}[：:]`).test(action)) {
-        noStar.push(field.label);
-      }
-    }
-  }
-  const expectedOrder = fields.map((field) => field.label);
-  const ordered = isOrderedSubsequence(order, expectedOrder);
-  if (missing.length > 0 || noStar.length > 0 || !ordered) {
-    violations.push(
-      makeViolation(
-        "case_monitor_object_form",
-        `配置监控对象表单必填项必须带 * 标志并按前端顺序列出：${formFieldList(fields)}`,
-        missing.length > 0
-          ? `缺少配置项：${missing.join("、")}`
-          : noStar.length > 0
-            ? `缺少必填 * 标志：${noStar.join("、")}`
-            : `配置项顺序错乱：${order.join(" → ")}`,
-        `在「配置监控对象」action 中补齐并按顺序列出：\n${formFieldFixList(fields)}`,
-      ),
-    );
-  }
-  return violations;
-}
-
-/** 新建监控任务表单校验：必填项带 *，可空项占位列出；字段集为空（客户无此流程）时不触发。 */
-function lintMonitorTaskForm(action: string, fields: FormField[]): CaseContentViolation[] {
-  const violations: CaseContentViolation[] = [];
-  // 只拦含表单内容的 action；「点击「新建规则任务」」这类纯按钮步骤不含表单，跳过。
-  if (!/新建规则任务|新建监控任务/.test(action)) return violations;
-  if (!/(?:规则名称|选择数据源)[：:]/.test(action)) return violations;
-
-  const missing: string[] = [];
-  const noStar: string[] = [];
-  const order: string[] = [];
-  for (const field of fields) {
-    const present = new RegExp(`(?:\\*\\s*)?${field.label}[：:]`).test(action);
-    if (present) {
-      order.push(field.label);
-      if (field.required && !new RegExp(`\\*\\s*${field.label}[：:]`).test(action)) {
-        noStar.push(field.label);
-      }
-    } else if (field.required) {
-      missing.push(field.label);
-    }
-  }
-  const expectedOrder = fields.map((field) => field.label);
-  const ordered = isOrderedSubsequence(order, expectedOrder);
-  if (missing.length > 0 || noStar.length > 0 || !ordered) {
-    violations.push(
-      makeViolation(
-        "case_monitor_task_form",
-        `新建监控任务表单必须按前端顺序列出全部配置项：${formFieldList(fields)}（必填带 *，可空项也须占位列出）`,
-        missing.length > 0
-          ? `缺少配置项：${missing.join("、")}`
-          : noStar.length > 0
-            ? `缺少必填 * 标志：${noStar.join("、")}`
-            : `配置项顺序错乱：${order.join(" → ")}`,
-        `在「新建监控任务」action 中补齐并按顺序列出：\n${formFieldFixList(fields)}`,
-      ),
-    );
-  }
-  return violations;
-}
-
-/** 引入规则包表单校验：规则包/规则类型必填带 *，点击「引入」并「确定」。 */
-function lintRulePackageImportForm(action: string, fields: FormField[]): CaseContentViolation[] {
-  const violations: CaseContentViolation[] = [];
-  if (!/引入规则包|「引入」/.test(action)) return violations;
-
-  const missing: string[] = [];
-  const noStar: string[] = [];
-  const order: string[] = [];
-  for (const field of fields) {
-    const present = new RegExp(`(?:\\*\\s*)?${field.label}[：:]`).test(action);
-    if (present) {
-      order.push(field.label);
-      if (field.required && !new RegExp(`\\*\\s*${field.label}[：:]`).test(action)) {
-        noStar.push(field.label);
-      }
-    } else if (field.required) {
-      missing.push(field.label);
-    }
-  }
-  const expectedOrder = fields.map((field) => field.label);
-  const ordered = isOrderedSubsequence(order, expectedOrder);
-  if (missing.length > 0 || noStar.length > 0 || !ordered) {
-    violations.push(
-      makeViolation(
-        "case_rule_package_import",
-        `引入规则包必须按前端顺序列出：${formFieldList(fields)}，并点击「引入」并「确定」`,
-        missing.length > 0
-          ? `缺少配置项：${missing.join("、")}`
-          : noStar.length > 0
-            ? `缺少必填 * 标志：${noStar.join("、")}`
-            : `配置项顺序错乱：${order.join(" → ")}`,
-        `在「引入规则包」action 中补齐并按顺序列出：\n${formFieldFixList(fields)}\n点击「引入」并「确定」`,
-      ),
-    );
-  }
-  return violations;
-}
-
-function lintRuleSetForm(action: string, fields: FormField[]): CaseContentViolation[] {
-  const violations: CaseContentViolation[] = [];
-  if (!/新建规则集/.test(action)) return violations;
-
-  const missing: string[] = [];
-  const order: string[] = [];
-  for (const field of fields) {
-    if (new RegExp(field.label).test(action)) {
-      order.push(field.label);
-    } else if (field.required) {
-      missing.push(field.label);
-    }
-  }
-  // 校验配置项按前端顺序出现：缺失时按缺失项报；顺序错乱时单独报。
-  const expectedOrder = fields.map((field) => field.label);
-  const ordered = isOrderedSubsequence(order, expectedOrder);
-  if (missing.length > 0 || !ordered) {
-    violations.push(
-      makeViolation(
-        "case_rule_set_form",
-        `新建规则集表单必须按前端顺序列出全部配置项：${formFieldList(fields)}（可空也须占位列出）`,
-        missing.length > 0
-          ? `缺少配置项：${missing.join("、")}`
-          : `配置项顺序错乱：${order.join(" → ")}`,
-        `在「新建规则集」action 中补齐全部配置项并按顺序列出：\n${formFieldFixList(fields)}`,
-      ),
-    );
-  }
-  return violations;
-}
-
-function lintScheduleForm(action: string, fields: FormField[]): CaseContentViolation[] {
-  const violations: CaseContentViolation[] = [];
-  // 只拦数据质量规则任务的调度属性表单；落标检查的「调度配置」是检查周期，不在此列
-  if (!/调度属性/.test(action)) return violations;
-
-  const missing: string[] = [];
-  const order: string[] = [];
-  for (const field of fields) {
-    if (new RegExp(field.label).test(action)) {
-      order.push(field.label);
-    } else if (field.required) {
-      missing.push(field.label);
-    }
-  }
-  const expectedOrder = fields.map((field) => field.label);
-  const ordered = isOrderedSubsequence(order, expectedOrder);
-  if (missing.length > 0 || !ordered) {
-    violations.push(
-      makeViolation(
-        "case_schedule_form",
-        `调度属性表单必须按前端顺序列出全部配置项：${formFieldList(fields)}（可空项也须占位列出）`,
-        missing.length > 0
-          ? `缺少配置项：${missing.join("、")}`
-          : `配置项顺序错乱：${order.join(" → ")}`,
-        `在「调度属性」action 中补齐全部配置项并按顺序列出：\n${formFieldFixList(fields)}`,
-      ),
-    );
-  }
-  return violations;
-}
-
-/**
- * 前置条件只声明环境与数据准备；任何面向业务对象的配置操作（配置规则/规则集/规则任务、
- * 点击、新建、保存、引入等）必须写进 steps[].action。仅检查非缩进编号行，
- * SQL/脚本/文件内容的缩进行不在此列。
+ * 前置条件只声明环境与数据准备；任何面向业务对象的配置操作（点击、新建、保存、提交等）
+ * 必须写进 steps[].action。仅检查非缩进编号行，SQL/脚本/文件内容的缩进行不在此列。
  */
 function lintPreconditionConfigAction(precondition: string): CaseContentViolation[] {
   const violations: CaseContentViolation[] = [];
@@ -1863,15 +1531,22 @@ function lintPreconditionDependencyNote(precondition: string): CaseContentViolat
   return violations;
 }
 
+export interface LintCaseContentOptions {
+  /** Optional rule presets enabled for the project (e.g. `["data-platform"]`). */
+  presets?: readonly string[];
+}
+
 /**
- * Lint authored case semantics only; metadata, requirements and evidence fields are out of scope.
- * customer 按 feature 客户取字段集（ltqc/zszq），默认 zszq 标品基线避免误伤非岚图用例。
+ * Lint authored case semantics; metadata, requirements, and evidence fields are out of scope.
+ * Data-platform SQL/datasource/partition rules run only when `"data-platform"` preset is active
+ * (or when called without explicit preset options in low-level SQL rule tests).
  */
 export function lintCaseContent(
   file: CasesFile,
   config: CasesLintConfig,
-  customer: CaseCustomer = "zszq",
+  options?: LintCaseContentOptions,
 ): CaseContentViolation[] {
+  const dataPlatformEnabled = options?.presets ? options.presets.includes("data-platform") : true;
   const violations: CaseContentViolation[] = [];
   const firstStep = new RegExp(config.first_step_pattern);
   const leafPages = collectNavLeafPages(file);
@@ -1976,15 +1651,6 @@ export function lintCaseContent(
       );
     }
 
-    const formFields = CUSTOMER_FORM_FIELDS[customer];
-    for (const step of item.steps) {
-      itemViolations.push(...lintRuleSetForm(step.action, formFields.ruleSet));
-      itemViolations.push(...lintScheduleForm(step.action, formFields.schedule));
-      itemViolations.push(...lintMonitorObjectForm(step.action, formFields.monitorObject));
-      itemViolations.push(...lintMonitorTaskForm(step.action, formFields.monitorTask));
-      itemViolations.push(...lintRulePackageImportForm(step.action, formFields.rulePackageImport));
-    }
-
     const actual = item.steps[0]?.action.trim() || "<空步骤>";
     if (!firstStep.test(actual)) {
       itemViolations.push(
@@ -2007,8 +1673,10 @@ export function lintCaseContent(
         ),
       );
     }
-    itemViolations.push(...lintDatasourceSql(file, item, config));
-    itemViolations.push(...lintEnvironmentPlaceholders(item, config));
+    if (dataPlatformEnabled) {
+      itemViolations.push(...lintDatasourceSql(file, item, config));
+      itemViolations.push(...lintEnvironmentPlaceholders(item, config));
+    }
     itemViolations.push(...lintBusinessPlaceholders(item));
     itemViolations.push(...lintTagsFlatModules(item));
     itemViolations.push(...lintTagNavConsistency(item, leafPages));
@@ -2018,24 +1686,11 @@ export function lintCaseContent(
     itemViolations.push(...lintTemplatePlaceholder(item));
     itemViolations.push(...lintPreconditionConfigAction(precondition));
     itemViolations.push(...lintPreconditionDependencyNote(precondition));
-    const partitionProblem = lintPartitionFixture(item, config);
-    if (partitionProblem) itemViolations.push(partitionProblem);
-    itemViolations.push(...lintPartitionDataSplit(item));
-    itemViolations.push(...lintSqlExpected(item));
-    itemViolations.push(...lintSamplingExpected(item));
-    const automationExecutors =
-      item.automation?.implementations.map((implementation) => implementation.executor) ?? [];
-    if (
-      automationExecutors.length > 0 &&
-      automationExecutors.every((executor) => executor.endsWith("-api"))
-    ) {
-      itemViolations.push(
-        makeViolation(
-          "case_pure_api",
-          "功能用例集只保留可由用户功能路径执行的用例；纯接口用例不纳入当前用例集",
-          `仅声明 API executor: ${automationExecutors.join("、")}`,
-        ),
-      );
+    if (dataPlatformEnabled) {
+      const partitionProblem = lintPartitionFixture(item, config);
+      if (partitionProblem) itemViolations.push(partitionProblem);
+      itemViolations.push(...lintPartitionDataSplit(item));
+      itemViolations.push(...lintSqlExpected(item));
     }
     violations.push(
       ...itemViolations.map((violation) => withCaseContext(violation, item.id, item.title)),

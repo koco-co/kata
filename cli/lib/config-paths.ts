@@ -9,11 +9,23 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { repoRoot as locateRoot } from "./workspace-locator.ts";
+import {
+  engineRoot,
+  findStandaloneWorkspaceDir,
+  repoRoot as locateRoot,
+} from "./workspace-locator.ts";
 
-/** Canonical repo root for config resolution; defaults to the located project root. */
+/** Canonical repo root for config resolution; defaults to standalone workspace or located project root. */
 export function configRoot(root?: string): string {
-  return root ? resolve(root) : locateRoot();
+  if (root) return resolve(root);
+  return findStandaloneWorkspaceDir() ?? locateRoot();
+}
+
+function builtInOrLocalDir(subpath: string, root?: string): string {
+  if (root) return join(resolve(root), "config", subpath);
+  const local = join(configRoot(), "config", subpath);
+  if (existsSync(local)) return local;
+  return join(engineRoot(), "config", subpath);
 }
 
 // ─── private (config/private, gitignored as a whole) ──────────────────────
@@ -41,7 +53,7 @@ export function repositoriesPath(root?: string): string {
 // ─── policies (config/policies, tracked contracts) ────────────────────────
 
 export function policiesDir(root?: string): string {
-  return join(configRoot(root), "config", "policies");
+  return builtInOrLocalDir("policies", root);
 }
 
 export function repoPolicyPath(root?: string): string {
@@ -63,7 +75,7 @@ export function xmindMappingPath(root?: string): string {
 // ─── examples (config/examples, tracked redacted templates) ───────────────
 
 export function examplesDir(root?: string): string {
-  return join(configRoot(root), "config", "examples");
+  return builtInOrLocalDir("examples", root);
 }
 
 export function environmentsExamplePath(root?: string): string {

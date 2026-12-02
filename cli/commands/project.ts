@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { Command } from "commander";
 import { writeFileAtomic } from "../lib/atomic-writer.ts";
@@ -13,10 +13,11 @@ import {
 import { assertNoSymlinkPath } from "../lib/features-layout.ts";
 import { writeIndexFile } from "../lib/knowledge/index-data.ts";
 import { todayIso } from "../lib/knowledge.ts";
-import { repoRoot, workspaceRoot } from "../lib/workspace-locator.ts";
+import { engineRoot, repoRoot, workspaceRoot } from "../lib/workspace-locator.ts";
 
 function tplRoot(): string {
-  return resolve(repoRoot(), TEMPLATE_ROOT_REL);
+  const candidate = resolve(repoRoot(), TEMPLATE_ROOT_REL);
+  return existsSync(candidate) ? candidate : resolve(engineRoot(), TEMPLATE_ROOT_REL);
 }
 
 function projectDir(project: string): string {

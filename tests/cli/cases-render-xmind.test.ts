@@ -168,7 +168,7 @@ describe("renderXmind", () => {
         },
       ]),
       out,
-      "dataAssets",
+      "demo",
       CONTEXT,
     );
     const zip = await JSZip.loadAsync(readFileSync(out));
@@ -176,7 +176,7 @@ describe("renderXmind", () => {
     if (!content) throw new Error("missing content.json");
     const sheets = JSON.parse(await content.async("string"));
     const l1 = sheets[0].rootTopic.children.attached[0];
-    expect(sheets[0].rootTopic.title).toBe("数据资产v6.4.9迭代用例(#23)");
+    expect(sheets[0].rootTopic.title).toBe("示例项目v6.4.9迭代用例");
     expect(sheets[0].rootTopic.branch).toBeUndefined();
     expect(l1.title).toBe("需求名(#10307)");
     expect(l1.labels).toEqual(["(#15602)"]);
@@ -196,7 +196,7 @@ describe("renderXmind", () => {
     await renderXmind(
       file([{ id: "C0001", title: "t", priority: "P1", steps: [{ action: "a", expected: "e" }] }]),
       out,
-      "dataAssets",
+      "demo",
       CONTEXT,
     );
     const zip = await JSZip.loadAsync(readFileSync(out));
@@ -217,7 +217,7 @@ describe("renderXmind", () => {
         },
       ]),
       out,
-      "dataAssets",
+      "demo",
       CONTEXT,
     );
     const zip = await JSZip.loadAsync(readFileSync(out));
@@ -249,7 +249,7 @@ describe("renderXmind", () => {
         },
       ]),
       out,
-      "dataAssets",
+      "demo",
       CONTEXT,
     );
     const zip = await JSZip.loadAsync(readFileSync(out));
@@ -287,7 +287,7 @@ describe("renderXmind", () => {
         },
       ]),
       out,
-      "dataAssets",
+      "demo",
       CONTEXT,
     );
     const zip = await JSZip.loadAsync(readFileSync(out));

@@ -1,11 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { xmindMappingPath } from "./config-paths.ts";
-import { locateProjectRoot } from "./workspace-locator.ts";
+import {
+  loadWorkspaceManifest,
+  locateProjectRoot,
+  validateProjectName,
+} from "./workspace-locator.ts";
 
 export interface XmindProjectConfig {
   root_name: string;
-  zentao_module_id: string;
+  zentao_module_id?: string;
 }
 
 interface XmindProjectsFile {
@@ -24,10 +28,11 @@ function validateProjectConfig(project: string, value: unknown): XmindProjectCon
   if (typeof config.root_name !== "string" || !config.root_name.trim()) {
     throw new Error(`XMind 项目 ${project} 缺少 root_name`);
   }
-  const moduleId =
-    typeof config.zentao_module_id === "number"
-      ? String(config.zentao_module_id)
-      : config.zentao_module_id;
+  const rawModuleId = config.zentao_module_id;
+  if (rawModuleId === undefined || rawModuleId === null || rawModuleId === "") {
+    return { root_name: config.root_name.trim() };
+  }
+  const moduleId = typeof rawModuleId === "number" ? String(rawModuleId) : rawModuleId;
   if (typeof moduleId !== "string" || !/^\d+$/.test(moduleId)) {
     throw new Error(`XMind 项目 ${project} 的 zentao_module_id 必须是数字字符串`);
   }
@@ -48,25 +53,37 @@ export function loadXmindMappingFile(root: string = locateProjectRoot()): XmindP
   return parsed;
 }
 
-/** Load one project's canonical XMind-root mapping. Unknown projects are hard errors. */
-export function loadXmindProjectConfig(
-  project: string,
-  root: string = locateProjectRoot(),
-): XmindProjectConfig {
-  const path = projectsPath(root);
-  if (!existsSync(path)) throw new Error(`XMind 项目映射不存在: ${path}`);
-  const parsed = (parse(readFileSync(path, "utf8")) ?? {}) as XmindProjectsFile;
-  const value = parsed.projects?.[project];
-  if (!value) {
-    throw new Error(`未配置 XMind 项目映射: ${project}(${path})`);
+/**
+ * Load one project's XMind root display configuration.
+ * Checks standalone `kata.yaml` first, then `config/policies/xmind-mapping.yaml`,
+ * and falls back to `{ root_name: project }` when ZenTao integration is not configured.
+ */
+export function loadXmindProjectConfig(project: string, root?: string): XmindProjectConfig {
+  validateProjectName(project);
+  const manifestProject = loadWorkspaceManifest(root)?.projects?.[project];
+  if (manifestProject) {
+    return validateProjectConfig(project, {
+      root_name: manifestProject.root_name ?? project,
+      ...(manifestProject.zentao_module_id !== undefined
+        ? { zentao_module_id: manifestProject.zentao_module_id }
+        : {}),
+    });
   }
-  return validateProjectConfig(project, value);
+  const resolvedRoot = root ?? locateProjectRoot();
+  const path = projectsPath(resolvedRoot);
+  if (existsSync(path)) {
+    const parsed = (parse(readFileSync(path, "utf8")) ?? {}) as XmindProjectsFile;
+    const value = parsed.projects?.[project];
+    if (value) return validateProjectConfig(project, value);
+  }
+  return { root_name: project };
 }
 
-/** Build `{root_name}v{version}迭代用例(#{zentao_module_id})`. */
+/** Build `{root_name}v{version}迭代用例` (appending `(#{zentao_module_id})` only when configured). */
 export function buildRootName(version: string | undefined, project: string, root?: string): string {
   if (!version?.trim()) throw new Error(`XMind 根节点缺少版本号: ${project}`);
   const config = loadXmindProjectConfig(project, root);
   const normalized = version.trim().replace(/^v/i, "");
-  return `${config.root_name}v${normalized}迭代用例(#${config.zentao_module_id})`;
+  const suffix = config.zentao_module_id ? `(#${config.zentao_module_id})` : "";
+  return `${config.root_name}v${normalized}迭代用例${suffix}`;
 }

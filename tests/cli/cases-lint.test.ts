@@ -248,14 +248,14 @@ cases:
     mkdirSync(join(root, "dataAssets", "features"), { recursive: true });
     mkdirSync(join(parent, "config", "private", "environments"), { recursive: true });
     writeFileSync(
-      join(parent, "config", "private", "environments", "ltqc-local.yaml"),
+      join(parent, "config", "private", "environments", "staging-local.yaml"),
       "base_url: https://x\n",
     );
     const dir = join("v7.0.0", "【客户】【模块】需求");
     mkfeature(root, dir, "cases");
     writeFileSync(
       join(root, "dataAssets", "features", dir, "cases", "【模块】需求.yaml"),
-      "cases:\n  - id: C0001\n    title: 验证连通\n    priority: P1\n    precondition: ltqc-local 已部署\n",
+      "cases:\n  - id: C0001\n    title: 验证连通\n    priority: P1\n    precondition: staging-local 已部署\n",
     );
     const rules = runFeaturesLint({ project: "dataAssets", workspaceRoot: root }).violations.map(
       (v) => v.rule,
@@ -270,12 +270,12 @@ cases:
     mkdirSync(join(root, "dataAssets", "features"), { recursive: true });
     mkdirSync(join(parent, "config", "private", "environments"), { recursive: true });
     writeFileSync(
-      join(parent, "config", "private", "environments", "ltqc-local.yaml"),
+      join(parent, "config", "private", "environments", "staging-local.yaml"),
       "base_url: https://x\n",
     );
     mkValidActive(
       root,
-      `meta: { title: 需求, case_module_id: "", automation_env: ltqc-local }
+      `meta: { title: 需求, case_module_id: "", automation_env: staging-local }
 cases:
   - case_id: C0001
     title: 验证【数据质量】页面进入
@@ -460,9 +460,17 @@ cases:
         expected: 进入成功
 `,
     );
-    const rules = runFeaturesLint({ project: "dataAssets", workspaceRoot: root }).violations.map(
-      (item) => item.rule,
-    );
+    const defaultRules = runFeaturesLint({
+      project: "dataAssets",
+      workspaceRoot: root,
+    }).violations.map((item) => item.rule);
+    expect(defaultRules).not.toContain("case_sql_schema_placeholder");
+
+    const rules = runFeaturesLint({
+      project: "dataAssets",
+      workspaceRoot: root,
+      presets: ["data-platform"],
+    }).violations.map((item) => item.rule);
     expect(rules).toContain("case_sql_schema_placeholder");
 
     const canonical = ws();
@@ -483,6 +491,7 @@ cases:
     const canonicalRules = runFeaturesLint({
       project: "dataAssets",
       workspaceRoot: canonical,
+      presets: ["data-platform"],
     }).violations.map((item) => item.rule);
     expect(canonicalRules).not.toContain("case_sql_schema_placeholder");
   });

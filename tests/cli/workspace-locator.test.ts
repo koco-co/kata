@@ -3,10 +3,13 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  findStandaloneWorkspaceDir,
   listWorkspaceProjects,
+  loadWorkspaceManifest,
   locateProject,
   locateProjectRoot,
   locateProjectRootWithCandidates,
+  resolveProjectPresets,
 } from "../../cli/lib/workspace-locator.ts";
 
 function scaffold(): string {
@@ -87,5 +90,29 @@ describe("locateProjectRoot", () => {
     writeFileSync(join(root, "workspace"), "not a directory");
     writeFileSync(join(root, "package.json"), "{}");
     expect(() => locateProjectRootWithCandidates(root, undefined)).toThrow(/未找到仓库根/);
+  });
+});
+
+describe("standalone kata.yaml manifest", () => {
+  it("discovers standalone kata.yaml and resolves global + per-project presets", () => {
+    const root = mkdtempSync(join(tmpdir(), "kata-standalone-"));
+    mkdirSync(join(root, "workspace", "webapp", "features"), { recursive: true });
+    writeFileSync(
+      join(root, "kata.yaml"),
+      `schema_version: 1
+default_project: webapp
+presets:
+  - web-ui
+projects:
+  webapp:
+    root_name: 示例应用
+    presets:
+      - data-platform
+`,
+    );
+    expect(findStandaloneWorkspaceDir(join(root, "workspace", "webapp"))).toBe(root);
+    expect(loadWorkspaceManifest(root)?.default_project).toBe("webapp");
+    expect(resolveProjectPresets("webapp", root)).toEqual(["web-ui", "data-platform"]);
+    expect(resolveProjectPresets("other", root)).toEqual(["web-ui"]);
   });
 });

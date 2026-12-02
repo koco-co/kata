@@ -605,6 +605,7 @@ function splitL1Title(raw: string): { title: string; caseModuleId: string } {
 
 function splitFeatureIdentity(
   title: string,
+  moduleName: string,
   requirementId?: string,
 ): {
   customer?: string;
@@ -619,7 +620,7 @@ function splitFeatureIdentity(
   const description = withoutCustomer.replace(/[【】]/g, "").trim();
   if (!description) throw new Error(`XMind L1 无法生成 feature 描述: ${title}`);
   const dirName = buildFeatureDirName({
-    module: "离线开发",
+    module: moduleName,
     description,
     ...(customer ? { customer } : {}),
     ...(requirementId ? { requirementId } : {}),
@@ -640,7 +641,7 @@ export async function splitXmindCases(options: SplitXmindOptions): Promise<Split
   if (!/^v\d+\.\d+\.\d+$/.test(version)) {
     throw new Error(`--version 必须匹配完整版本 vX.Y.Z: ${options.version}`);
   }
-  loadXmindProjectConfig(options.project);
+  const projectConfig = loadXmindProjectConfig(options.project);
   const content = await loadXmindContent(options.sourcePath);
   const sourceName = options.importName ?? basename(options.sourcePath);
   const entries: SplitXmindEntry[] = [];
@@ -660,7 +661,7 @@ export async function splitXmindCases(options: SplitXmindOptions): Promise<Split
         warnings,
       );
       const requirementId = requirementIdFromTopic(l1);
-      const identity = splitFeatureIdentity(title, requirementId);
+      const identity = splitFeatureIdentity(title, projectConfig.root_name, requirementId);
       if (!requirementId) {
         warnings.push(`${sourceL1}: 缺少 requirement_id，YAML 省略且 XMind 不添加标签`);
       }
