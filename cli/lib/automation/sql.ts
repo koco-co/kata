@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { sqlProfilesPath } from "../config-paths.ts";
-import { locateProjectRoot } from "../workspace-locator.ts";
+import { engineRoot, locateProjectRoot } from "../workspace-locator.ts";
 
 interface SqlPattern {
   name: string;
@@ -121,7 +121,11 @@ function parseProfile(value: unknown, path: string): SqlProfile {
 
 /** Load and deeply validate the SQL profiles contract file. */
 export function loadSqlProfilesFile(repoRoot = locateProjectRoot()): SqlProfilesFile {
-  const configPath = sqlProfilesPath(repoRoot);
+  const candidate = sqlProfilesPath(repoRoot);
+  const configPath =
+    !existsSync(candidate) && existsSync(join(repoRoot, "kata.yaml"))
+      ? sqlProfilesPath(engineRoot())
+      : candidate;
   const raw = parse(readFileSync(configPath, "utf8")) as unknown;
   if (!isRecord(raw)) throw new Error(`SQL profiles 配置无效: ${configPath}`);
   exactKeys(raw, ["profiles"], configPath);

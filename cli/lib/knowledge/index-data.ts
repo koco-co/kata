@@ -20,11 +20,14 @@ import { assertWritable } from "../path-policy.ts";
 import type { ProjectPaths } from "../types.ts";
 import { locateProject } from "../workspace-locator.ts";
 
-export function gatherIndexData(projectName: string): {
+export function gatherIndexData(
+  projectName: string,
+  root?: string,
+): {
   data: IndexData;
   fixedFiles: string[];
 } {
-  const paths = locateProject(projectName);
+  const paths = locateProject(projectName, root);
   const kdir = paths.knowledgeDir;
   assertWritable(paths, kdir);
   const today = todayIso();
@@ -142,7 +145,7 @@ function scanAndFixNestedDir(
     const childPath = join(rootDir, name);
     assertWritable(paths, childPath);
     if (statSync(childPath).isDirectory()) {
-      // 客户子目录:standards/ltqc/xxx.md
+      // 专属分组子目录: standards/<scope>/xxx.md
       for (const f of readdirSync(childPath)) {
         if (!f.endsWith(".md")) continue;
         const mdPath = join(childPath, f);
@@ -210,7 +213,10 @@ function readKnowledgeUpdated(kdir: string, name: string): string {
   return parsed.frontmatter?.updated ?? "";
 }
 
-export function writeIndexFile(projectName: string): {
+export function writeIndexFile(
+  projectName: string,
+  root?: string,
+): {
   terms_count: number;
   modules_count: number;
   pitfalls_count: number;
@@ -218,9 +224,9 @@ export function writeIndexFile(projectName: string): {
   fixed_frontmatter: string[];
   written: string;
 } {
-  const { data, fixedFiles } = gatherIndexData(projectName);
+  const { data, fixedFiles } = gatherIndexData(projectName, root);
   const out = renderIndex(projectName, data);
-  const paths = locateProject(projectName);
+  const paths = locateProject(projectName, root);
   const indexPath = join(paths.knowledgeDir, "_index.md");
   assertWritable(paths, indexPath);
   writeFileSync(indexPath, out);
@@ -252,12 +258,12 @@ export function upsertOverviewSection(
   }
 
   if (startIdx === -1) {
-    // Append a new section at the end
+    // 末尾追加新章节
     const trailingNewline = body.endsWith("\n") ? "" : "\n";
     return `${body}${trailingNewline}\n## ${section}\n\n${newBody}\n`;
   }
 
-  // Find next heading (## or #) to define section end
+  // 查找下一个标题行以确定当前章节结束位置
   let endIdx = lines.length;
   for (let i = startIdx + 1; i < lines.length; i++) {
     if (/^#{1,2}\s+/.test(lines[i])) {
@@ -270,14 +276,13 @@ export function upsertOverviewSection(
   const after = lines.slice(endIdx);
 
   if (mode === "replace") {
-    // Replace section body with blank line + newBody + blank line before next section
+    // 替换章节正文并保留前后空行分隔
     const newSection = ["", newBody, ""];
     return [...before, ...newSection, ...after].join("\n");
   }
 
-  // append mode: keep existing body, append newBody at the end of the section
+  // 追加模式：保留既有正文并在章节末尾追加新内容
   const existing = lines.slice(startIdx + 1, endIdx);
-  // Trim trailing empty lines before appending, then re-add one blank separator
   let tailTrim = existing.length;
   while (tailTrim > 0 && existing[tailTrim - 1].trim() === "") tailTrim--;
   const trimmedExisting = existing.slice(0, tailTrim);

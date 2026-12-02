@@ -12,29 +12,53 @@ Usage: kata [options] [command]
 kata 工作区命令行
 
 Options:
-  --no-interactive  禁止进入 TUI，强制 CLI 输出
-  --interactive     TTY 下强制进入 TUI
-  -h, --help        display help for command
+  --no-interactive      禁止进入 TUI，强制 CLI 输出
+  --interactive         TTY 下强制进入 TUI
+  -h, --help            display help for command
 
 Commands:
-  features          需求功能目录操作
-  cases             用例导入、构建与检查
-  config            运行时配置检查
-  runs              运行结果目录操作
-  env               管理本机私密的平台环境
-  repo              当前 Kata 仓库规范检查
-  repos             查询 config/private/repositories.yaml 配置的源码仓库(.repos/ 本地克隆)
-  knowledge         项目知识的查询、维护与索引
-  scans             代码 diff 扫描报告
-  defects           缺陷报告生成与结构校验
-  infra             基础设施配置和 SSH connectivity 检查
-  automation        发现并运行可扩展 automation executor
-  project           项目工作区的创建、检查与修复
-  prd               PRD 证据提取、确认式定稿与检查
-  zentao            禅道集成:bug 抓取与创建
-  notify            业务通知预览、查询与失败重试
-  tui               进入全屏交互界面；TTY 下裸 kata 也会进入
-  help [command]    display help for command
+  init [options] [dir]  在当前或指定目录初始化独立的 Kata 测试工作区（支持 --demo 零配置体验）
+  features              需求功能目录操作
+  cases                 用例导入、构建与检查
+  config                运行时配置检查
+  runs                  运行结果目录操作
+  env                   管理本机私密的平台环境
+  repo                  当前 Kata 仓库规范检查
+  repos                 查询 config/private/repositories.yaml 配置的源码仓库(.repos/
+                        本地克隆)
+  knowledge             项目知识的查询、维护与索引
+  scans                 代码 diff 扫描报告
+  defects               缺陷报告生成与结构校验
+  infra                 基础设施配置和 SSH connectivity 检查
+  automation            发现并运行可扩展 automation executor
+  project               项目工作区的创建、检查与修复
+  prd                   PRD 证据提取、确认式定稿与检查
+  zentao                禅道集成:bug 抓取与创建
+  notify                业务通知预览、查询与失败重试
+  tui                   进入全屏交互界面；TTY 下裸 kata 也会进入
+  help [command]        display help for command
+```
+
+## kata init
+
+```text
+Usage: kata init [options] [dir]
+
+在当前或指定目录初始化独立的 Kata 测试工作区（支持 --demo 零配置体验）
+
+Arguments:
+  dir                  目标目录，默认为当前工作目录
+
+Options:
+  --project <name>     初始项目标识（默认 app，--demo 模式默认 demo）
+  --root-name <title>  思维导图根节点显示名称
+  --preset <name...>   启用的领域规则预设（如 data-platform）
+  --demo               生成带完整 PRD、YAML 用例与 Python Playwright 示例的零配置体验项目 (default:
+                       false)
+  --dry-run            仅预览拟写入的文件清单，不落盘 (default: false)
+  --force              允许覆盖已存在的 kata.yaml 与示例文件 (default: false)
+  --json               以 JSON 格式输出结果 (default: false)
+  -h, --help           display help for command
 ```
 
 ## kata features

@@ -9,6 +9,7 @@ import { registerDefects } from "../commands/defects.ts";
 import { registerEnv } from "../commands/env.ts";
 import { registerFeatures } from "../commands/features.ts";
 import { registerInfra } from "../commands/infra.ts";
+import { registerInit } from "../commands/init.ts";
 import { registerKnowledge } from "../commands/knowledge.ts";
 import { registerNotify } from "../commands/notify.ts";
 import { registerPrd } from "../commands/prd.ts";
@@ -28,6 +29,7 @@ program.name("kata").description("kata 工作区命令行");
 program.option("--no-interactive", "禁止进入 TUI，强制 CLI 输出");
 program.option("--interactive", "TTY 下强制进入 TUI");
 
+registerInit(program);
 registerFeatures(program);
 registerCases(program);
 registerConfig(program);

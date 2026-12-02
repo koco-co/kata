@@ -1,11 +1,24 @@
 {
   "name": "kata",
-  "version": "4.0.0-alpha.1",
+  "version": "4.0.0",
   "type": "module",
-  "private": true,
+  "private": false,
   "description": "AI-native QA workflow CLI and Open Agent Skills for test cases, Python Playwright/pytest automation, and defect triage.",
   "author": "kata contributors",
   "license": "MIT",
+  "files": [
+    "cli",
+    "config/policies",
+    "config/examples",
+    "skills",
+    "automation/playwright-web-ui/pyproject.toml",
+    "automation/playwright-web-ui/src",
+    "README.md",
+    "README-EN.md",
+    "INSTALL.md",
+    "LICENSE",
+    "AGENTS.md"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/koco-co/kata.git"

@@ -1,5 +1,6 @@
 meta:
   title: 登录与会话管理
+  project_id: demo
   feature_id: auth-login-session
   requirement_id: "1001"
   case_module_id: ""

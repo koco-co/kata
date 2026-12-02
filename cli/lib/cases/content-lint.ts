@@ -1,7 +1,9 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { isMap, isScalar, isSeq, parse, parseDocument } from "yaml";
 import { lintSql } from "../automation/sql.ts";
 import { casesLintPath } from "../config-paths.ts";
+import { engineRoot } from "../workspace-locator.ts";
 import type { CaseItem, CasesFile } from "./types.ts";
 
 export interface CasesLintConfig {
@@ -106,7 +108,11 @@ function stringArrayRecord(value: unknown): value is Record<string, string[]> {
 
 /** Load the executable global authored-case policy. It deliberately has no schema/version marker. */
 export function loadCasesLintConfig(repoRoot: string): CasesLintConfig {
-  const path = casesLintPath(repoRoot);
+  const candidate = casesLintPath(repoRoot);
+  const path =
+    !existsSync(candidate) && existsSync(join(repoRoot, "kata.yaml"))
+      ? casesLintPath(engineRoot())
+      : candidate;
   const value = parse(readFileSync(path, "utf8")) as Partial<CasesLintConfig> | null;
   if (!value || typeof value !== "object") throw new Error(`用例内容 lint 配置无效: ${path}`);
   if (

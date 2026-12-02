@@ -35,6 +35,9 @@ export function validateProjectName(project: string): void {
 }
 
 function isRepoRoot(dir: string): boolean {
+  if (existsSync(join(dir, "kata.yaml")) && isDirectory(join(dir, "workspace"))) {
+    return true;
+  }
   return isDirectory(join(dir, "workspace")) && existsSync(join(dir, "package.json"));
 }
 
