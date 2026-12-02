@@ -1,0 +1,11 @@
+{
+  "name": "kata",
+  "version": "4.0.0",
+  "description": "AI-native QA CLI and Open Agent Skills for test-case authoring, Python Playwright/pytest automation, defect triage, and project knowledge.",
+  "author": {
+    "name": "kata contributors"
+  },
+  "repository": "https://github.com/koco-co/kata",
+  "license": "MIT",
+  "skills": "./skills/"
+}

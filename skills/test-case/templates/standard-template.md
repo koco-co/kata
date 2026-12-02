@@ -5,7 +5,7 @@
 
 ## 文件命名
 
-- `knowledge/standards/<customer-code>/<module>.md`（如 `standards/ltqc/data-quality.md`）
+- `knowledge/standards/<customer-code>/<module>.md`（如 `standards/tenant-a/order-center.md`）
 - customer-code 与 `knowledge/customers/<code>.md` 登记一致
 - 一个模块一个文件；客户多模块时按模块拆分
 
@@ -95,12 +95,12 @@ updated: YYYY-MM-DD
 用表格列出**仅该客户的菜单/表单/配置项**，以及**标品有而该客户无的**。
 
 ```markdown
-| 岚图独有 | 说明 |
+| 定制版独有 | 说明 |
 |:--|:--|
-| 规则集管理 → 规则任务管理 → 引入规则包 → 点击表名 → 立即执行 | 完整链路仅岚图 |
-| 数据质量报告 → 监控报告 | 标品无此菜单 |
+| 订单中心 → 审批单管理 → 批量导出 → 异步归档 | 完整链路仅该定制版提供 |
+| 统计报表 → 审计周报 | 标准版无此菜单 |
 
-| 标品有而岚图无 | 说明 |
+| 标准版有而定制版无 | 说明 |
 |:--|:--|
-| 实时校验 | 标品左导航独立菜单 |
+| 自助退款申请 | 标准版左导航独立菜单 |
 ```

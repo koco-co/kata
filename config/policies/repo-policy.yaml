@@ -24,7 +24,9 @@ root:
   # 根目录允许存在的目录；产物必须落在这些目录之一。
   allowed_directories:
     - .agents
+    - .antigravity-plugin
     - .claude
+    - .claude-plugin
     - .codex-plugin
     - .github
     - .githooks
@@ -38,6 +40,7 @@ root:
     - docs
     - runtime
     - scripts
+    - skills
     - tests
     - workspace
   # 任何命中以下 glob 的路径都会被仓库检查拒绝，即使文件未被 Git 跟踪。

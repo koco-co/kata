@@ -259,7 +259,7 @@ evidence_digest: "sha256:deadbeef"
 describe("PRD checklist verdicts", () => {
   it("keeps the boundary checklist prompt synchronized with the stable seed", () => {
     const checklist = readFileSync(
-      resolve(import.meta.dir, "../../.claude/skills/test-case/checklists/clarify.md"),
+      resolve(import.meta.dir, "../../skills/test-case/checklists/clarify.md"),
       "utf8",
     );
     const boundaryItem = PRD_CHECKLIST_SEED.find((item) => item.id === "CL-002");

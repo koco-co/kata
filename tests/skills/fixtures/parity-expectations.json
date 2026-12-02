@@ -1,5 +1,5 @@
 {
-  "comment": "单源业务声明矩阵:每条 pattern 绑定到 .claude/skills/<skill>/ 内的具体文件,契约测试只读取该文件断言;另由契约测试检查 .agents/skills -> ../.claude/skills 的 symlink shape。",
+  "comment": "单源业务声明矩阵:每条 pattern 绑定到根目录 skills/<skill>/ 内的具体文件,契约测试直接读取真实目录并校验三宿主插件清单无软链对齐。",
   "skills": {
     "test-case": {
       "formalSource": [{ "pattern": "cases/需求名.yaml", "file": "SKILL.md" }],
@@ -125,6 +125,10 @@
       "createCmd": [{ "pattern": "kata project create", "file": "SKILL.md" }],
       "dryRun": [{ "pattern": "--dry-run", "file": "SKILL.md" }],
       "confirmed": [{ "pattern": "--confirmed", "file": "SKILL.md" }]
+    },
+    "setup-kata": {
+      "initDemo": [{ "pattern": "kata init --demo", "file": "SKILL.md" }],
+      "noPlaintextSecret": [{ "pattern": "禁止引导用户在聊天窗口粘贴密码", "file": "SKILL.md" }]
     }
   }
 }

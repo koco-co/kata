@@ -1,13 +1,13 @@
 import { describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseCasesYaml } from "../../cli/lib/cases/parse.ts";
 import { validateCases } from "../../cli/lib/cases/schema.ts";
+import { validatePluginManifests } from "../../scripts/check-plugin-manifests.ts";
 import expectations from "./fixtures/parity-expectations.json";
 
-// 单源业务合同:声明矩阵只校验 Claude skill 树的内容。
-// Codex 侧通过 .agents/skills -> .claude/skills 的整目录 symlink 消费同一份内容。
+// 单源业务合同: 全部 Skill 物理存放于根目录 skills/，禁止 Git 符号链接。
 
 const ROOT = join(import.meta.dir, "../..");
 
@@ -19,7 +19,7 @@ type Matrix = Record<string, Record<string, BoundPattern[]>>;
 const matrix = (expectations as { skills: Matrix }).skills;
 
 function skillDir(skill: string): string {
-  return join(ROOT, ".claude/skills", skill);
+  return join(ROOT, "skills", skill);
 }
 
 /** 汇总 skill 目录下全部声明文本(md + yaml)。 */
@@ -91,10 +91,10 @@ function collectCliCommands(): Set<string> {
   return registered;
 }
 
-/** 提取技能文本里的 `kata ...` 命令引用(小写裸词序列,`a/b` 写法展开为多条)。 */
+/** 提取技能文本里的同行 `kata ...` 命令引用(小写裸词序列,`a/b` 写法展开为多条)。 */
 function extractKataCommands(text: string): string[][] {
   const commands: string[][] = [];
-  const re = /\bkata((?:\s+[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*)+)/g;
+  const re = /\bkata((?:[ \t]+[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*)+)/g;
   for (const match of text.matchAll(re)) {
     let paths: string[][] = [[]];
     for (const token of match[1].trim().split(/\s+/)) {
@@ -109,19 +109,18 @@ function extractKataCommands(text: string): string[][] {
 describe("skill contract", () => {
   const skillNames = Object.keys(matrix);
 
-  it("单源 skill 集合完整，Codex 侧可经 symlink 读取", () => {
-    const agentsSkills = join(ROOT, ".agents/skills");
+  it("单源根目录 skills/ 真实存在且不含符号链接", () => {
+    const skillsRoot = join(ROOT, "skills");
+    expect(existsSync(skillsRoot)).toBe(true);
+    expect(lstatSync(skillsRoot).isSymbolicLink()).toBe(false);
+    expect(existsSync(join(ROOT, ".agents/skills"))).toBe(false);
     for (const name of skillNames) {
       expect(() => readSkillMd(name)).not.toThrow();
-      expect(() => readFileSync(join(agentsSkills, name, "SKILL.md"), "utf8")).not.toThrow();
     }
   });
 
-  it("Codex skill 目录是指向 Claude skill 目录的 symlink", () => {
-    const agentsSkills = join(ROOT, ".agents/skills");
-    const claudeSkills = join(ROOT, ".claude/skills");
-    expect(lstatSync(agentsSkills).isSymbolicLink()).toBe(true);
-    expect(realpathSync(agentsSkills)).toBe(realpathSync(claudeSkills));
+  it("Antigravity / Claude Code / Codex 三端插件清单版本号同步且零 Git 软链", () => {
+    expect(validatePluginManifests(ROOT)).toEqual([]);
   });
 
   for (const [skill, groups] of Object.entries(matrix)) {
@@ -147,7 +146,7 @@ describe("skill contract", () => {
           depth++;
         }
         // 名词单独引用(如「kata knowledge 命令」)合法;带子命令的引用必须命中 noun+verb,
-        // 命中之后的剩余裸词按命令参数处理(如 `kata env run ltqc-local` 的环境名)。
+        // 命中之后的剩余裸词按命令参数处理(如 `kata env run staging-local` 的环境名)。
         if (depth < Math.min(2, tokens.length)) unknown.add(`${skill}: kata ${tokens.join(" ")}`);
       }
     }
@@ -193,7 +192,7 @@ describe("skill contract", () => {
         }
       }
     };
-    visit(join(ROOT, ".claude/skills"));
+    visit(join(ROOT, "skills"));
     expect(broken).toEqual([]);
   });
 
@@ -405,6 +404,7 @@ describe("skill contract", () => {
       ["automation", "workflows/implement.md"],
       ["automation", "workflows/deliver.md"],
       ["workspace-management", "SKILL.md"],
+      ["setup-kata", "SKILL.md"],
     ];
     for (const [skill, file] of processFiles) {
       expectCheckableTopLevelSteps(join(skillDir(skill), file));

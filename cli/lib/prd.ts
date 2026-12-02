@@ -36,7 +36,7 @@ const UNRESOLVED = /(?<!等)待确认|用户确认补充|TODO|TBD|待补充/;
 
 /**
  * PRD 澄清遗漏问题清单稳定集合。
- * 与 `.claude/skills/test-case/checklists/clarify.md` 保持一致；新增条目须双处同步。
+ * 与 `skills/test-case/checklists/clarify.md` 保持一致；新增条目须双处同步。
  */
 export const PRD_CHECKLIST_SEED = [
   { id: "CL-001", title: "兼容与迁移" },

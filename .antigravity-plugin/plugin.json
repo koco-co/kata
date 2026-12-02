@@ -1,0 +1,24 @@
+{
+  "name": "kata",
+  "displayName": "Kata QA Workspace",
+  "version": "4.0.0",
+  "description": "AI-native QA CLI and Open Agent Skills for test-case authoring, Python Playwright/pytest automation, defect triage, and project knowledge.",
+  "author": {
+    "name": "kata contributors"
+  },
+  "repository": "https://github.com/koco-co/kata",
+  "suggestedPrompts": [
+    {
+      "title": "Bootstrap demo workspace",
+      "prompt": "运行 kata init --demo 零配置初始化示例工作区，并验证用例 lint 与 XMind 导出"
+    },
+    {
+      "title": "Draft QA test cases",
+      "prompt": "根据本地 Markdown PRD 或 GitHub Issue 生成 YAML 测试用例并导出 XMind"
+    },
+    {
+      "title": "Run Web UI automation",
+      "prompt": "探测页面可访问性树，使用 Python Playwright 实现指定需求的 E2E 用例并完成证据校验"
+    }
+  ]
+}

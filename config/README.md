@@ -15,7 +15,7 @@ config/examples/   与 private 结构对应的脱敏模板，全部纳入 Git
 归属已登记 executor，禁止重新创建 `runtime/automation/` 共享层。
 
 `policies/repo-policy.yaml` 同时锁定根目录文档边界：贡献与工程规则统一维护在
-`CLAUDE.md`（`AGENTS.md` 指向同一内容），不再保留独立的 `CONTRIBUTING.md`。
+`AGENTS.md`（`CLAUDE.md` 为纯文本入口指引，不使用符号链接），不再保留独立的 `CONTRIBUTING.md`。
 
 每个私密配置文件只对应一个脱敏模板，精确关系由下方生成区维护。模板只保留字段结构、
 默认行为和填写说明，可以复制使用，但不得写入真实地址、Cookie、密码、Webhook、签名密钥、

@@ -1,32 +1,30 @@
 {
   "name": "kata",
-  "version": "4.0.0-alpha.2",
-  "description": "QA test-case authoring, hotfix regression, defect triage, infra diagnosis, knowledge curation, and executor-based automation skills for the kata workspace.",
+  "version": "4.0.0",
+  "description": "AI-native QA CLI and Open Agent Skills for test-case authoring, Python Playwright/pytest automation, defect triage, and project knowledge.",
   "license": "MIT",
   "keywords": [
     "qa",
     "test-cases",
     "test-automation",
     "playwright",
-    "appium",
+    "pytest",
     "api-testing",
     "defect-triage",
-    "hotfix",
     "knowledge-base"
   ],
-  "skills": "./.agents/skills/",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "kata QA Skills",
-    "shortDescription": "QA 用例生成、缺陷分诊、跨执行器自动化与工作区管理的 kata skill 集",
-    "longDescription": "Use kata skills to draft and edit QA test cases from Lanhu/Axure/PRD sources, generate hotfix regression cases from bug records, triage defects and merge conflicts, diagnose data-source/server connectivity over SSH, curate project knowledge, and route requirement cases to discoverable Web UI, App UI, or API automation executors with verifiable evidence.",
-    "developerName": "kata",
+    "displayName": "Kata QA Workspace",
+    "shortDescription": "QA 用例生成、缺陷分诊、Python 自动化执行与工程知识管理 Skill 集",
+    "longDescription": "Draft and validate canonical YAML test cases from Markdown PRDs, GitHub Issues, or Lanhu/ZenTao sources, triage defects and merge conflicts, curate project knowledge, and execute Python Playwright/pytest automation with verifiable evidence.",
+    "developerName": "kata contributors",
     "category": "Coding",
     "capabilities": ["Interactive", "Read", "Write"],
     "defaultPrompt": [
-      "https://lanhuapp.com/web/#/item/project/...（蓝湖设计链接，生成 QA 用例）",
-      "把 features/【v...】 这个需求目录交给默认 executor 实现、运行并验证自动化",
-      "https://zentao.example.cn/bug-view-1234.html",
-      "kata 能干嘛 / 功能菜单"
+      "运行 kata init --demo 初始化零配置示例工作区并导出思维导图",
+      "根据本地 PRD 或 GitHub Issue 生成 YAML 测试用例并通过 lint 校验",
+      "把指定需求目录交给已登记 executor 实现并验证 Python 自动化用例"
     ]
   }
 }

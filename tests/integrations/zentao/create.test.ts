@@ -259,7 +259,7 @@ describe("CLI: unreadable report", () => {
 describe("severity chain (template → lint → payload)", () => {
   it("bug 模板含 - 严重程度 行，填充后 lint 通过且严重程度进入 payload", () => {
     const tpl = readFileSync(
-      join(PROJECT_ROOT, ".claude/skills/defect-analyze/templates/bug-report.md"),
+      join(PROJECT_ROOT, "skills/defect-analyze/templates/bug-report.md"),
       "utf8",
     );
     assert.match(tpl, /^[-*]\s*严重程度[：:]/m, "bug 模板应包含 - 严重程度： 行");
