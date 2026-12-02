@@ -1,152 +1,133 @@
-# 𝓚𝓪𝓽𝓪
+# Kata
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Antigravity-Supported-4285F4?style=flat-square" alt="Antigravity" />
   <img src="https://img.shields.io/badge/Claude%20Code-Supported-D97757?style=flat-square&logo=claude&logoColor=white" alt="Claude Code" />
-  <img src="https://img.shields.io/badge/Codex-Supported-000000?style=flat-square&logo=data:image/svg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMCAyMCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTExLjI0OCAxOC4yNXEtLjgyNSAwLTEuNTY4LS4zMTRhNC4zIDQuMyAwIDAgMS0xLjMyLS44NzQgNCA0IDAgMCAxLTEuMzA0LjIxNCA0IDQgMCAwIDEtMi4wNDYtLjU0NCA0LjI3IDQuMjcgMCAwIDEtMS41MTgtMS40ODUgNCA0IDAgMCAxLS41Ni0yLjA5NXEwLS40OC4xMzEtMS4wNEE0LjQgNC40IDAgMCAxIDIuMDQgMTAuNzFhNC4wNyA0LjA3IDAgMCAxIC4wMTctMy40IDQuMiA0LjIgMCAwIDEgMS4wNTYtMS40MTggMy44IDMuOCAwIDAgMSAxLjYtLjg0MiAzLjkgMy45IDAgMCAxIC43Ni0xLjY4M3EuNTkzLS43NTkgMS40NTEtMS4xODhhNC4wNCA0LjA0IDAgMCAxIDEuODMyLS40MjlxLjgyNSAwIDEuNTY3LjMxMy43NDIuMzE0IDEuMzIuODc1YTQgNCAwIDAgMSAxLjMwNC0uMjE1cTEuMTA2IDAgMi4wNDYuNTQ1YTQuMTQgNC4xNCAwIDAgMSAxLjUwMSAxLjQ4NXEuNTc4Ljk0MS41NzggMi4wOTUgMCAuNDgtLjEzMiAxLjA0LjY2LjYxIDEuMDIzIDEuNDE5LjM2My43OTIuMzYzIDEuNjY2IDAgLjg5Mi0uMzggMS43MTdhNC4zIDQuMyAwIDAgMS0xLjA3MiAxLjQzNSAzLjggMy44IDAgMCAxLTEuNTg0LjgyNSAzLjggMy44IDAgMCAxLS43NzUgMS42ODMgNC4wNiA0LjA2IDAgMCAxLTEuNDM2IDEuMTg4IDQuMDQgNC4wNCAwIDAgMS0xLjgzMi40MjltLTQuMDc2LTIuMDYycS44MjUgMCAxLjQzNS0uMzQ3bDMuMTAzLTEuNzgyYS4zNi4zNiAwIDAgMCAuMTY0LS4zMTN2LTEuNDJMNy44ODEgMTQuNjJhLjY3LjY3IDAgMCAxLS43MjYgMGwtMy4xMTgtMS43OThhLjUuNSAwIDAgMS0uMDE3LjExNXYuMTk4cTAgLjg0MS4zOTYgMS41NTEuNDEzLjY5MyAxLjEzOSAxLjA4OWEzLjIgMy4yIDAgMCAwIDEuNjE3LjQxMm0uMTY1LTIuNjlhLjQuNCAwIDAgMCAuMTgxLjA1cS4wODMgMCAuMTY1LS4wNWwxLjIzOC0uNzEtMy45NzctMi4zMWEuNy43IDAgMCAxLS4zNjMtLjY0M3YtMy41OHEtLjgyNS4zNjItMS4zMiAxLjEyMmEyLjkgMi45IDAgMCAwLS40OTUgMS42NXEwIC44MDkuNDEzIDEuNTUuNDEyLjc0MyAxLjA3MiAxLjEyM3ptMy45MSAzLjY2M3EuODc1IDAgMS41ODUtLjM5NmEyLjk2IDIuOTYgMCAwIDAgMS41MzQtMi42NHYtMy41NjRhLjMyLjMyIDAgMCAwLS4xNjUtLjI5N2wtMS4yNTQtLjcyNnY0LjYwNGEuNy43IDAgMCAxLS4zNjMuNjQzbC0zLjExOSAxLjc5OWEzIDMgMyAwIDAgMCAxLjc4My41NzdtLjYyNy02LjAzOVY4Ljg3OEwxMC4wMSA3LjgyMiA4LjEyOSA4Ljg3OHYyLjI0NGwxLjg4MSAxLjA1NnoiLz48L3N2Zz4%3D&logoWidth=14" alt="Codex" />
-  <img src="https://img.shields.io/badge/Node.js-%3E%3D22-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 22 or newer" />
-  <img src="https://img.shields.io/badge/Bun-required-000000?style=flat-square&logo=bun&logoColor=white" alt="Bun required" />
+  <img src="https://img.shields.io/badge/Codex-Supported-000000?style=flat-square" alt="Codex" />
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D22-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 22+" />
+  <img src="https://img.shields.io/badge/Bun-required-000000?style=flat-square&logo=bun&logoColor=white" alt="Bun" />
+  <img src="https://img.shields.io/badge/Python-%3E%3D3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+" />
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square" alt="MIT License" />
 </p>
 
 <p align="center">
-  <strong>让需求、用例、自动化与证据，构成一条可复核的 QA 工程流水线。</strong>
+  <strong>AI 原生 QA 工程工作台：将需求分析、规范用例、Python 自动化与可复核证据整合为同一条确定性流水线。</strong>
 </p>
 
 <p align="center">
-  <a href="./README-EN.md">English</a> ·
-  <a href="./INSTALL.md">安装指南</a> ·
-  <a href="./config/README.md">配置说明</a>
+  <a href="./README-EN.md">English</a> |
+  <a href="./INSTALL.md">安装指南</a> |
+  <a href="./config/README.md">配置说明</a> |
+  <a href="./cli/README.md">CLI 参考</a>
 </p>
 
-面向 𝑪𝒍𝒂𝒖𝒅𝒆 𝑪𝒐𝒅𝒆 与 𝑶𝒑𝒆𝒏𝑨𝑰 𝑪𝒐𝒅𝒆𝒙 的 QA 工程工作区：**需求分析**、**测试用例**、**Bug 分析**、**跨执行器自动化**、**服务器调试**与**知识沉淀**，均以可复用的 Skill 与 CLI 交付；产物统一落盘，运行全程可复核。
+Kata 面向 **Google Antigravity**、**Claude Code** 与 **OpenAI Codex**，把需求拆解、测试用例工程、缺陷分诊、跨执行器自动化、SSH2 基础设施诊断与领域知识沉淀封装为可复用的 Skill 与确定性 CLI。每个产物都有清晰目录边界，每次运行都有可审计的证据链。
 
-## 目录
+## 30 秒零配置体验
 
-- [𝓚𝓪𝓽𝓪](#𝓚𝓪𝓽𝓪)
-  - [目录](#目录)
-  - [工作流](#工作流)
-  - [能力地图](#能力地图)
-  - [快速开始](#快速开始)
-    - [一键安装](#一键安装)
-  - [交互式 TUI](#交互式-tui)
-  - [自动化生命周期](#自动化生命周期)
-  - [项目结构](#项目结构)
-  - [开发与验证](#开发与验证)
-    - [Push Gate](#push-gate)
-  - [License](#license)
+无需任何外部平台账号或 Python 环境，即可在本地跑通完整用例链路：
 
-## 工作流
+```bash
+git clone https://github.com/koco-co/kata.git && cd kata
+bun install --frozen-lockfile && bun link
+
+mkdir /tmp/kata-demo && cd /tmp/kata-demo
+kata init --demo
+kata cases lint --project demo
+kata cases build --project demo --format xmind
+kata knowledge lint --project demo
+```
+
+## 工作流与核心设计
 
 ```mermaid
 flowchart LR
-    A["需求 / 设计稿"] --> B["需求拆解"] --> C["用例与知识"]
-    D["已有用例 / 缺陷"] --> E["标准化与分诊"] --> F["可执行的修复建议"]
-    G["用例 / 失败结果"] --> H["Executor 自动化"] --> I["Manifest、证据与报告"]
-    J["服务器 / 数据源"] --> K["受控诊断"] --> L["脱敏的连通性结论"]
+    A["需求 / GitHub Issue / 设计稿"] --> B["需求拆解"] --> C["规范 YAML 与 XMind"]
+    D["已有用例 / 异常堆栈"] --> E["标准化与分诊"] --> F["根因与修复建议"]
+    C --> G["Python + pytest 执行器"] --> H["Manifest、Allure 与证据链"]
+    H -->|可选交接| I["Tide API 回归生成"]
 ```
 
-Kata 的价值不在生成更多文本，而在于每个结果都能回溯到输入、命令与证据：
-
-- Skill 正文以 `.claude/skills/` 为唯一来源，`.agents/skills/` 仅为 Codex 提供软链。
-- 通用 CLI 位于 `cli/`，Claude Code 与 Codex 共用同一套实现。
-- 项目输入、权威 YAML 用例与知识位于 `workspace/{project}/`；自动化实现位于 `automation/`。
-- 运行产物统一进入 Git 忽略的 `artifacts/runs/`，按 logical run、execution 与 attempt 分层保留。
-- 平台 Cookie、插件凭据、基础设施凭据与数据源信息仅保存在本机 Git 忽略的配置中，绝不进入版本库。
+- **AI 负责推理，CLI 负责门禁**：格式校验、路径路由、凭据边界与证据验收全部下沉到确定性脚本与 CLI，模型无法绕过门禁。
+- **零软链多宿主兼容**：Skill 正文统一保存在根目录 `skills/<name>/SKILL.md`，通过 `.antigravity-plugin/`、`.claude-plugin/`、`.codex-plugin/` 与 `.agents/skills.json` 原生适配三端宿主，仓库内零符号链接，Windows 开箱可用。
+- **100% Python + `pytest` 自动化产物**：所有生成的 Web UI、App UI 与 API 自动化测试代码统一限定为 Python + `pytest`（Web UI 使用 `playwright.sync_api`），不混用 JS/TS 测试脚本。
+- **凭据与资产严格隔离**：平台 Cookie、Token 与基础设施凭据仅保存在本机 Git 忽略的 `config/private/` 或通过 CI `KATA_SECRET_*` 环境变量注入，绝不进入仓库、日志或测试产物。
 
 ## 能力地图
 
-| 入口                      | 适合的问题                                             | 主要产物                                   |
-| ------------------------- | ------------------------------------------------------ | ------------------------------------------ |
-| `/test-case`            | 从 PRD、设计稿等需求来源编写、编辑和同步用例           | YAML / XMind / 可追溯的 SourceRef          |
-| `/automation`           | 为 feature 动态选择 executor，并实现、运行和验证自动化 | manifest、Allure、证据、业务记录与 handoff |
-| `/defect-analyze`       | 分析堆栈、HTTP 失败、冲突或代码差异                    | 根因、影响面与修复建议                     |
-| `/infra-diagnose`       | 检查服务器或数据源的 SSH2 连通性                       | 脱敏 Markdown 诊断报告                     |
-| `/domain-knowledge`     | 查询或维护项目业务规则和术语                           | 可复用的领域知识                           |
-| `/workspace-management` | 创建、修复和检查 Kata 工作区                           | 标准化的工作区骨架                         |
+| Skill | 适用场景 | 核心产物 |
+| --- | --- | --- |
+| `setup-kata` | 本地环境体检、初始化 Demo 或业务工作区、按需配置外部适配器 | `kata.yaml`、`workspace/<project>/` |
+| `test-case` | 从 PRD、GitHub Issue/PR、设计稿或历史文件编写、更新与标准化用例 | 规范 YAML、XMind、Markdown 导出 |
+| `automation` | 为 Feature 动态选择执行器，完成 UI 探索、Python 测试生成、自愈与验收 | `pytest` 用例、manifest、Allure、evidence、`handoff.md` |
+| `defect-analyze` | 分析异常堆栈、HTTP 失败、Git Diff 或关联缺陷生成回归报告 | 根因定位、影响面与修复建议 |
+| `infra-diagnose` | 对已登记服务器或数据源执行受控 SSH2 连通性检查 | 脱敏 Markdown 诊断报告 |
+| `domain-knowledge` | 沉淀、检索与校验项目业务规则、术语与踩坑记录 | 结构化知识库与 `_index.md` |
+| `workspace-management` | 创建、自检与修复 `workspace/<project>/` 项目骨架 | 标准化项目目录结构 |
 
-## 快速开始
-
-### 一键安装
-
-将以下提示词发送给任意本地 AI 编程助手（Claude Code、Codex 等）：
-
-```text
-请完成 https://github.com/koco-co/kata.git 的安装与首次配置引导：
-1. git clone https://github.com/koco-co/kata.git && cd kata
-2. 读取仓库根目录的 INSTALL.md，严格按文档完成环境安装与配置引导：
-   检查并安装前置依赖，执行 Bun 与 uv 的锁定安装和质量检查，引导用户获取各平台配置
-   （如 ZenTao Cookie、平台 URL、凭据）并写入 config/private/ 下对应文件；
-3. 全程不得将任何凭据或密钥写入聊天记录或提交；
-4. 基础配置完成后，在 workspace/ 下初始化一个项目，并走完一次
-   test-case skill 流程（推荐）；
-5. 其余 skill 流程由用户决定是否继续；若不继续，结束本次本地引导任务。
-```
-
-## 交互式 TUI
-
-人类可以直接在终端进入交互界面，浏览项目、迭代版本与 Feature，并对用例执行 `Lint/Build`：
+## 交互式 TUI 与纯 CLI
 
 ```bash
-kata                              # TTY 下进入 TUI
+kata                              # TTY 下进入交互式 TUI
 kata tui                          # 显式进入 TUI
-kata --no-interactive <command>   # 脚本、CI 或模型调用保持纯 CLI
-kata cases build 16212 --project dataAssets
+kata --no-interactive <command>   # 脚本、CI 或 AI 调用保持纯 CLI 输出
+kata cases build <id> --project <project>
 ```
 
-`kata cases build <requirementId>` 在 TTY 下会直接进入对应 Feature 的构建页面。TUI 入口契约和开放范围见 [cli/README.md](cli/README.md#kata-tui)。
+详细命令与子命令说明见 [cli/README.md](./cli/README.md)。
 
-## 自动化生命周期
+## 自动化生命周期与 Tide 联动
 
-`/automation` 从 `automation/*/executor.toml` 发现可用 executor；Playwright Web UI、App UI 与 API 等实现共享同一套 CLI 生命周期：
+`automation` Skill 从 `automation/*/executor.toml` 动态发现可用执行器，所有执行器共享同一套 CLI 生命周期：
 
 ```bash
 kata automation setup --executor playwright-web-ui
 kata automation doctor --executor playwright-web-ui
-kata automation collect <feature-or-requirement-id> --project <workspace-name>
-kata automation run <feature-or-requirement-id> --project <workspace-name> --env <environment>
+kata automation collect <feature-or-id> --project <project>
+kata automation run <feature-or-id> --project <project> --env staging
 kata runs verify --project <project-id> --run <logical-run-id>
 ```
 
-Skill 与用户不需要组装底层运行器命令。只有同一 execution/attempt 的 manifest、collection/preparation/run 状态、Allure、evidence、必需业务记录和 verify 全部成立，自动化交付才算通过；attempt 前失败会保留 `NOT VERIFIED` handoff，而不会伪造一次运行。
+只有同一次 execution/attempt 的 manifest、collection/run 状态、Allure、逐 case 证据、必需业务记录与 `kata runs verify` 全部通过，自动化交付才算成立。
+
+如需与 [Tide](https://github.com/koco-co/tide) 联动开展接口测试生成，可导出标准化交接契约 `kata-tide-handoff.v1.json`：
+
+```bash
+kata runs export-tide-handoff --project <project-id> --run <logical-run-id>
+```
 
 ## 项目结构
 
 ```text
 kata/
-├── .claude/skills/       # Skill 正文唯一来源
-├── .agents/skills/       # Codex 侧 symlink（→ .claude/skills）
-├── .codex-plugin/        # Codex 插件清单
-├── .github/              # CI 工作流与 issue/PR 模板
-├── .githooks/            # 仓库级 git 钩子（pre-push）
-├── automation/           # Executor descriptor、实现包与项目 suite
-├── artifacts/runs/       # Git 忽略的 logical run / execution / attempt 产物
-├── cli/                  # kata CLI 与集成实现
-│   └── packages/         # 独立 workspace 包（dtstack-sdk）
-├── config/               # example 模板与本机私密配置边界
-├── scripts/              # 钩子安装与校验脚本
-├── tests/                # CLI、集成与 Skill 测试
-└── workspace/            # 项目输入、权威 YAML 用例与知识
+├── skills/               # 7 个核心 QA Skill 唯一物理源码（零软链）
+├── .antigravity-plugin/  # Google Antigravity 插件清单
+├── .claude-plugin/       # Claude Code 插件清单
+├── .codex-plugin/        # OpenAI Codex 插件清单
+├── .agents/              # Agent Skills 索引清单（skills.json）
+├── .github/              # CI 工作流与 Issue/PR 模板
+├── .githooks/            # 仓库级 pre-push 门禁
+├── automation/           # Executor 描述符、Python 底座与测试套件
+├── artifacts/runs/       # Git 忽略的运行产物（manifest / Allure / evidence）
+├── cli/                  # kata CLI、TUI 与集成适配器
+├── config/               # 策略契约、配置模板与本机私密配置边界
+├── scripts/              # 钩子安装与插件清单校验脚本
+├── tests/                # CLI、集成与 Skill 契约测试
+└── workspace/            # 项目输入、规范 YAML 用例与领域知识（含 demo）
 ```
 
 ## 开发与验证
 
 ```bash
 bun install --frozen-lockfile
+bun run ci                      # 控制面全量校验（策略、lint、docs、type-check、TS 测试）
+bun scripts/check-plugin-manifests.ts  # 校验三端插件清单与无软链约束
+
+# Python 自动化底座校验（需 uv 与 Python >= 3.12）
 uv sync --locked --all-packages --all-groups
-bun run check
-bun run type-check
-bun test --timeout 30000 ./tests ./cli/lib
-uv run --locked --no-sync ruff format --check automation
-uv run --locked --no-sync ruff check automation
-uv run --locked --no-sync pyright
-uv run --locked --no-sync pytest automation/playwright-web-ui/tests automation/playwright-web-ui/suites/data-assets/tests/contract automation/playwright-web-ui/suites/data-assets/tests/unit -q
-uv run --locked --no-sync pre-commit run --all-files
-bun run ci
+bun run check:automation-python
+bun run test:automation-python
 ```
-
-### Push Gate
-
-`bun install` 会自动把仓库级 `pre-push` 钩子配置到 `.githooks/pre-push`，执行 Bun 控制面的完整项目校验。Python 自动化使用根目录 `.pre-commit-config.yaml` 作为统一质量入口；运行 `uv run pre-commit install` 可启用提交前检查，`uv run pre-commit run --all-files` 可手动执行全量离线门禁。真实浏览器 E2E 不在提交钩子中执行，必须通过 `kata automation collect|run` 和 `kata runs verify` 交付。GitHub Actions 会分别执行 Bun 与 Python 门禁。
 
 ## License
 
