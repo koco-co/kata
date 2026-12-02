@@ -13,6 +13,22 @@ Use this guide only after the generic `automation` Skill selects `playwright-web
 - Receive credentials only through the controlled child-process environment. Never print, persist,
   attach, or copy them into fixtures.
 
+## Accessibility-first exploration & auditable locator healer
+
+- Before authoring or updating screen modules, inspect the live page's accessibility snapshot using
+  whichever browser exploration capability the active host provides (native IDE browser subagent,
+  Playwright MCP snapshot, or CLI accessibility snapshot).
+- Translate observed semantic roles and accessible names directly into Playwright Python sync
+  locators (`page.get_by_role(...)`, `page.get_by_label(...)`, `page.get_by_placeholder(...)`).
+  Avoid brittle CSS class chains or positional XPath selectors unless the target control genuinely
+  exposes no accessible role or label.
+- All generated test code is strictly Python + `pytest` (`playwright.sync_api`). Never emit
+  TypeScript/JavaScript `@playwright/test` specs.
+- **Auditable Healer boundary**: When a test fails solely due to UI copy or DOM hierarchy drift
+  while the underlying business behavior matches the canonical YAML case, re-snapshot the page and
+  propose a minimal locator-only diff in `screen.py` / test code for human review. Never silently
+  weaken, delete, or rewrite business assertions to make a failing test pass.
+
 ## Suite structure
 
 - Put project code under `suites/<project-id>/src/<project_module>/`.

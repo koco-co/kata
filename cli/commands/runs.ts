@@ -5,6 +5,8 @@ import {
   type AutomationVerifyResult,
   verifyAutomationRun,
 } from "../lib/automation/automation-verifier.ts";
+import { exportTideHandoff } from "../lib/automation/tide-handoff.ts";
+import { outputJson } from "../lib/cli.ts";
 import {
   type FeatureDirEntry,
   listFeatureDirs,
@@ -287,6 +289,41 @@ export function registerRuns(program: Command): void {
         for (const name of removed) console.log(`${options.apply ? "已删" : "将删"}: ${name}`);
         console.log(
           `\n[runs prune] ${options.apply ? "已删除" : "dry-run，待删"} ${removed.length} 个运行目录，保留 ${kept.length} 个`,
+        );
+      },
+    );
+
+  runs
+    .command("export-tide-handoff <feature-path>")
+    .description("从 canonical 用例导出松耦合的 kata-tide-handoff.v1.json 接口测试交接清单")
+    .requiredOption("--project <name>", "workspace 项目名")
+    .option("--har <path...>", "可选本地 HAR 流量文件路径列表")
+    .option("--openapi <path>", "可选本地 OpenAPI / Swagger 契约文件路径")
+    .option("--target-env <name>", "可选目标环境标识（不含任何凭据）")
+    .option("--output <file>", "可选落盘路径（如 artifacts/tide-handoff.json）；省略时仅打印 JSON")
+    .action(
+      (
+        featurePath: string,
+        options: {
+          project: string;
+          har?: string[];
+          openapi?: string;
+          targetEnv?: string;
+          output?: string;
+        },
+      ) => {
+        const result = exportTideHandoff({
+          project: options.project,
+          featurePath,
+          harPaths: options.har,
+          openapiPath: options.openapi,
+          targetEnv: options.targetEnv,
+          outputPath: options.output,
+        });
+        outputJson(
+          result.outputPath
+            ? { ...result.handoff, output_path: result.outputPath }
+            : result.handoff,
         );
       },
     );

@@ -21,9 +21,10 @@
 - verify 未通过时不手工补造或移动文件；按缺失项返回实现、数据、权限或环境修复。
 - 完成条件：verify 退出成功，所有 required check 为 PASS；否则整体为 NOT VERIFIED。
 
-## 4. 交付结论
+## 4. 交付结论与可选跨库交接
 
 - 读取 logical run 根目录由 CLI 原子更新的 `handoff.md`，并用 [../checklists/review.md](../checklists/review.md) 自审。
 - [../templates/handoff.md](../templates/handoff.md) 只说明字段，[../examples/handoff.md](../examples/handoff.md) 只说明详细程度；不得手工替换真实 handoff。
+- 若需要将同一需求的 canonical 身份与本地流量/接口契约移交下游接口回归引擎（如 Tide），运行 `kata runs export-tide-handoff <feature> --project <project>` 导出不含任何凭据的 `kata-tide-handoff.v1.json`。
 - 回复 executor、logical run、execution、attempt、case 统计、VERIFIED/NOT VERIFIED、handoff 路径和稳定重跑入口。
 - 完成条件：回复与 handoff、manifest 和 verify 一致，已验证、未验证和阻塞范围分开陈述。

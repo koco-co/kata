@@ -127,15 +127,16 @@ Usage: kata runs [options] [command]
 运行结果目录操作
 
 Options:
-  -h, --help                                  display help for command
+  -h, --help                                    display help for command
 
 Commands:
-  exec [options] <feature-path> <command...>  创建 feature-local run 并在受控环境中执行命令
-  new [options] <feature-path>                为需求功能分配新的 feature-local 运行目录
-  path [options] <feature-path>               输出需求功能最近一次 feature-local 运行目录
-  verify [options]                            核验 immutable automation attempt 或正式 attempt 前失败的证据链
-  prune [options] [feature-path]              清理旧 feature-local runs：保留最近 N 个 + baseline + 已发布
-  help [command]                              display help for command
+  exec [options] <feature-path> <command...>    创建 feature-local run 并在受控环境中执行命令
+  new [options] <feature-path>                  为需求功能分配新的 feature-local 运行目录
+  path [options] <feature-path>                 输出需求功能最近一次 feature-local 运行目录
+  verify [options]                              核验 immutable automation attempt 或正式 attempt 前失败的证据链
+  prune [options] [feature-path]                清理旧 feature-local runs：保留最近 N 个 + baseline + 已发布
+  export-tide-handoff [options] <feature-path>  从 canonical 用例导出松耦合的 kata-tide-handoff.v1.json 接口测试交接清单
+  help [command]                                display help for command
 ```
 
 ## kata env
@@ -620,6 +621,22 @@ Options:
   --keep <n>        保留最近 N 个运行 (default: "5")
   --apply           真正执行删除（默认 dry-run） (default: false)
   -h, --help        display help for command
+```
+
+## kata runs export-tide-handoff
+
+```text
+Usage: kata runs export-tide-handoff [options] <feature-path>
+
+从 canonical 用例导出松耦合的 kata-tide-handoff.v1.json 接口测试交接清单
+
+Options:
+  --project <name>     workspace 项目名
+  --har <path...>      可选本地 HAR 流量文件路径列表
+  --openapi <path>     可选本地 OpenAPI / Swagger 契约文件路径
+  --target-env <name>  可选目标环境标识（不含任何凭据）
+  --output <file>      可选落盘路径（如 artifacts/tide-handoff.json）；省略时仅打印 JSON
+  -h, --help           display help for command
 ```
 
 ## kata env add
