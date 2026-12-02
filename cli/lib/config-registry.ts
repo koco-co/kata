@@ -25,7 +25,12 @@ import {
 import { loadSourceRepos } from "./git-source.ts";
 import { readInfraConfig } from "./infra-config.ts";
 import { readPlatformEnvConfig } from "./platform-env.ts";
-import { loadLanhuConfig, loadNotifyConfig, loadZentaoConfig } from "./plugin-config.ts";
+import {
+  loadGithubConfig,
+  loadLanhuConfig,
+  loadNotifyConfig,
+  loadZentaoConfig,
+} from "./plugin-config.ts";
 import { readPolicy } from "./repository-policy.ts";
 import { repoRoot as defaultRepoRoot } from "./workspace-locator.ts";
 import { loadXmindMappingFile } from "./xmind-rules.ts";
@@ -127,15 +132,17 @@ function integrationValidate(path: string): void {
   const name = basename(path)
     .replace(/\.example\.yaml$/, "")
     .replace(/\.yaml$/, "");
-  if (!["lanhu", "zentao", "notify"].includes(name)) {
+  if (!["github", "lanhu", "zentao", "notify"].includes(name)) {
     throw new Error(`${path} 不是受支持的集成配置名`);
   }
   const allowed =
     name === "notify"
       ? ["enabled", "enabled_events", "dingtalk", "feishu", "wecom", "smtp"]
-      : name === "zentao"
-        ? ["base_url", "cookie", "username", "password", "create"]
-        : ["base_url", "cookie", "username", "password"];
+      : name === "github"
+        ? ["api_base_url", "token", "default_repo"]
+        : name === "zentao"
+          ? ["base_url", "cookie", "username", "password", "create"]
+          : ["base_url", "cookie", "username", "password"];
   const doc = validateTopLevel(path, allowed);
   if (name === "notify") {
     const nestedAllowed: Record<string, string[]> = {
@@ -223,13 +230,18 @@ export const CONFIG_FAMILIES: ConfigFamilyEntry[] = [
     name: "integrations",
     role: "secret",
     private: true,
-    docs: "Lanhu、ZenTao、通知（DingTalk/Feishu/WeCom/SMTP）集成配置",
+    docs: "GitHub、Lanhu、ZenTao、通知（DingTalk/Feishu/WeCom/SMTP）集成配置",
     files: [
+      "config/private/integrations/github.yaml",
       "config/private/integrations/lanhu.yaml",
       "config/private/integrations/zentao.yaml",
       "config/private/integrations/notify.yaml",
     ],
     templates: [
+      {
+        target: "config/private/integrations/github.yaml",
+        example: join(EXAMPLES_ROOT, "integrations", "github.example.yaml"),
+      },
       {
         target: "config/private/integrations/lanhu.yaml",
         example: join(EXAMPLES_ROOT, "integrations", "lanhu.example.yaml"),
@@ -246,6 +258,7 @@ export const CONFIG_FAMILIES: ConfigFamilyEntry[] = [
     loadFile: (path, root) => {
       integrationValidate(path);
       const name = basename(path, ".yaml");
+      if (name === "github") return loadGithubConfig(root);
       if (name === "lanhu") return loadLanhuConfig(root);
       if (name === "zentao") return loadZentaoConfig(root);
       if (name === "notify") return loadNotifyConfig(root);
@@ -254,7 +267,8 @@ export const CONFIG_FAMILIES: ConfigFamilyEntry[] = [
     validateFile: (path, root) => {
       integrationValidate(path);
       const name = basename(path, ".yaml");
-      if (name === "lanhu") loadLanhuConfig(root);
+      if (name === "github") loadGithubConfig(root);
+      else if (name === "lanhu") loadLanhuConfig(root);
       else if (name === "zentao") loadZentaoConfig(root);
       else if (name === "notify") loadNotifyConfig(root);
       else throw new Error(`${path} 不是受支持的集成配置名`);

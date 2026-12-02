@@ -34,6 +34,7 @@ Commands:
   project               项目工作区的创建、检查与修复
   prd                   PRD 证据提取、确认式定稿与检查
   zentao                禅道集成:bug 抓取与创建
+  github                GitHub Issues / Pull Requests 集成（公开仓库免配置，私有仓库支持 token）
   notify                业务通知预览、查询与失败重试
   tui                   进入全屏交互界面；TTY 下裸 kata 也会进入
   help [command]        display help for command
@@ -333,6 +334,21 @@ Commands:
   create [options]  按 config/private/integrations/zentao.yaml 的映射从正式 Markdown
                     报告创建 bug
   help [command]    display help for command
+```
+
+## kata github
+
+```text
+Usage: kata github [options] [command]
+
+GitHub Issues / Pull Requests 集成（公开仓库免配置，私有仓库支持 token）
+
+Options:
+  -h, --help       display help for command
+
+Commands:
+  fetch [options]  抓取 GitHub Issue 或 Pull Request 标题、正文、标签与分支信息
+  help [command]   display help for command
 ```
 
 ## kata notify
@@ -1194,6 +1210,22 @@ Options:
   --report <path>  BugReport Markdown 路径
   --dry-run        只组装字段不提交,打印 payload (default: false)
   -h, --help       display help for command
+```
+
+## kata github fetch
+
+```text
+Usage: kata github fetch [options]
+
+抓取 GitHub Issue 或 Pull Request 标题、正文、标签与分支信息
+
+Options:
+  --url <url>          GitHub Issue 或 PR 页面链接
+  --repo <owner/repo>  目标仓库（如 koco-co/kata）
+  --issue <number>     Issue 编号（正整数）
+  --pr <number>        Pull Request 编号（正整数）
+  --output <dir>       可选输出目录（同时落盘脱敏 JSON 与 Markdown 摘要）
+  -h, --help           display help for command
 ```
 
 ## kata notify preview

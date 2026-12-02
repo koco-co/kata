@@ -8,6 +8,7 @@ import { registerConfig } from "../commands/config.ts";
 import { registerDefects } from "../commands/defects.ts";
 import { registerEnv } from "../commands/env.ts";
 import { registerFeatures } from "../commands/features.ts";
+import { registerGithub } from "../commands/github.ts";
 import { registerInfra } from "../commands/infra.ts";
 import { registerInit } from "../commands/init.ts";
 import { registerKnowledge } from "../commands/knowledge.ts";
@@ -45,6 +46,7 @@ registerAutomation(program);
 registerProject(program);
 registerPrd(program);
 registerZentao(program);
+registerGithub(program);
 registerNotify(program);
 registerTui(program);
 

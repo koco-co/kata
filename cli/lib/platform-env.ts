@@ -21,6 +21,7 @@ import {
 } from "./config-paths.ts";
 import { parseCookieHeader } from "./cookie-header.ts";
 import { assertNoSymlinkPath } from "./features-layout.ts";
+import { readSecretEnv } from "./plugin-config.ts";
 import { repoRoot as defaultRepoRoot, validateProjectName } from "./workspace-locator.ts";
 
 export const ACTIVE_ENV_RESOLVED_ENV = "KATA_ACTIVE_ENV_RESOLVED";
@@ -397,7 +398,15 @@ export function readPlatformEnvConfig(name: string, ctx?: PlatformEnvContext): P
   const effectivePath = effectivePlatformEnvPath(name, requestedRoot);
   const ownerRoot = privateFileRepoRoot(effectivePath, requestedRoot);
   const path = assertSecureConfigPath(name, ownerRoot);
-  return parseConfigText(readFileSync(path, "utf8"), path);
+  const parsed = parseConfigText(readFileSync(path, "utf8"), path);
+  const secretKey = `KATA_SECRET_ENV_${name.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}_COOKIE`;
+  const envCookie = readSecretEnv(secretKey);
+  if (!envCookie) return parsed;
+  parseCookieHeader(envCookie);
+  return {
+    ...parsed,
+    auth: { cookie: envCookie },
+  };
 }
 
 function atomicWrite(path: string, config: PlatformEnvConfig): void {

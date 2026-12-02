@@ -16,7 +16,13 @@ import { effectivePrivatePath, integrationsExamplePath } from "./config-paths.ts
 import { assertNoSymlinkPath } from "./features-layout.ts";
 import { repoRoot as defaultRepoRoot } from "./workspace-locator.ts";
 
-export type PluginConfigName = "lanhu" | "zentao" | "notify";
+export type PluginConfigName = "github" | "lanhu" | "zentao" | "notify";
+
+export interface GithubPluginConfig {
+  api_base_url?: string;
+  token?: string;
+  default_repo?: string;
+}
 
 export interface LanhuPluginConfig {
   cookie?: string;
@@ -57,9 +63,30 @@ export interface NotifyPluginConfig {
 }
 
 export interface PluginConfigSet {
+  github: GithubPluginConfig;
   lanhu: LanhuPluginConfig;
   zentao: ZentaoPluginConfig;
   notify: NotifyPluginConfig;
+}
+
+/** Whether explicit `KATA_SECRET_*` environment variables are permitted to override private config. */
+export function isSecretEnvEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const ci = env.CI?.trim().toLowerCase();
+  return (
+    Boolean(ci && ci !== "0" && ci !== "false") ||
+    env.KATA_NO_INTERACTIVE === "1" ||
+    env.KATA_ALLOW_ENV_SECRETS === "1"
+  );
+}
+
+/** Read an explicit `KATA_SECRET_*` value when CI or non-interactive secret injection is active. */
+export function readSecretEnv(
+  key: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string | undefined {
+  if (!key.startsWith("KATA_SECRET_") || !isSecretEnvEnabled(env)) return undefined;
+  const val = env[key]?.trim();
+  return val ? val : undefined;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -210,26 +237,47 @@ function warnIfGitTracked(path: string, root: string): void {
   }
 }
 
-export function loadLanhuConfig(root: string = defaultRepoRoot()): LanhuPluginConfig {
+export function loadGithubConfig(
+  root: string = defaultRepoRoot(),
+  env: NodeJS.ProcessEnv = process.env,
+): GithubPluginConfig {
+  const raw = readYamlObject(pluginConfigPath("github", root), root);
+  return {
+    api_base_url: readSecretEnv("KATA_SECRET_GITHUB_API_BASE_URL", env) ?? scalar(raw.api_base_url),
+    token: readSecretEnv("KATA_SECRET_GITHUB_TOKEN", env) ?? scalar(raw.token),
+    default_repo: scalar(raw.default_repo),
+  };
+}
+
+export function loadLanhuConfig(
+  root: string = defaultRepoRoot(),
+  env: NodeJS.ProcessEnv = process.env,
+): LanhuPluginConfig {
   const raw = readYamlObject(pluginConfigPath("lanhu", root), root);
   return {
-    cookie: scalar(raw.cookie),
-    username: scalar(raw.username),
-    password: scalar(raw.password),
+    cookie: readSecretEnv("KATA_SECRET_LANHU_COOKIE", env) ?? scalar(raw.cookie),
+    username: readSecretEnv("KATA_SECRET_LANHU_USERNAME", env) ?? scalar(raw.username),
+    password: readSecretEnv("KATA_SECRET_LANHU_PASSWORD", env) ?? scalar(raw.password),
   };
 }
 
-export function loadZentaoConfig(root: string = defaultRepoRoot()): ZentaoPluginConfig {
+export function loadZentaoConfig(
+  root: string = defaultRepoRoot(),
+  env: NodeJS.ProcessEnv = process.env,
+): ZentaoPluginConfig {
   const raw = readYamlObject(pluginConfigPath("zentao", root), root);
   return {
-    base_url: scalar(raw.base_url),
-    cookie: scalar(raw.cookie),
-    username: scalar(raw.username),
-    password: scalar(raw.password),
+    base_url: readSecretEnv("KATA_SECRET_ZENTAO_BASE_URL", env) ?? scalar(raw.base_url),
+    cookie: readSecretEnv("KATA_SECRET_ZENTAO_COOKIE", env) ?? scalar(raw.cookie),
+    username: readSecretEnv("KATA_SECRET_ZENTAO_USERNAME", env) ?? scalar(raw.username),
+    password: readSecretEnv("KATA_SECRET_ZENTAO_PASSWORD", env) ?? scalar(raw.password),
   };
 }
 
-export function loadNotifyConfig(root: string = defaultRepoRoot()): NotifyPluginConfig {
+export function loadNotifyConfig(
+  root: string = defaultRepoRoot(),
+  env: NodeJS.ProcessEnv = process.env,
+): NotifyPluginConfig {
   const raw = readYamlObject(pluginConfigPath("notify", root), root);
   assertNotifyConfigFresh(raw, pluginConfigPath("notify", root));
   const dingtalk = isRecord(raw.dingtalk) ? raw.dingtalk : {};
@@ -241,24 +289,30 @@ export function loadNotifyConfig(root: string = defaultRepoRoot()): NotifyPlugin
     enabled_events: stringArray(raw.enabled_events),
     dingtalk: {
       enabled: booleanValue(dingtalk.enabled, "dingtalk.enabled") ?? true,
-      webhook_url: scalar(dingtalk.webhook_url),
+      webhook_url:
+        readSecretEnv("KATA_SECRET_NOTIFY_DINGTALK_WEBHOOK_URL", env) ??
+        scalar(dingtalk.webhook_url),
       keyword: scalar(dingtalk.keyword),
-      sign_secret: scalar(dingtalk.sign_secret),
+      sign_secret:
+        readSecretEnv("KATA_SECRET_NOTIFY_DINGTALK_SIGN_SECRET", env) ??
+        scalar(dingtalk.sign_secret),
     },
     feishu: {
       enabled: booleanValue(feishu.enabled, "feishu.enabled") ?? true,
-      webhook_url: scalar(feishu.webhook_url),
+      webhook_url:
+        readSecretEnv("KATA_SECRET_NOTIFY_FEISHU_WEBHOOK_URL", env) ?? scalar(feishu.webhook_url),
     },
     wecom: {
       enabled: booleanValue(wecom.enabled, "wecom.enabled") ?? true,
-      webhook_url: scalar(wecom.webhook_url),
+      webhook_url:
+        readSecretEnv("KATA_SECRET_NOTIFY_WECOM_WEBHOOK_URL", env) ?? scalar(wecom.webhook_url),
     },
     smtp: {
       enabled: booleanValue(smtp.enabled, "smtp.enabled") ?? true,
       host: scalar(smtp.host),
       port: scalar(smtp.port),
       user: scalar(smtp.user),
-      password: scalar(smtp.password),
+      password: readSecretEnv("KATA_SECRET_NOTIFY_SMTP_PASSWORD", env) ?? scalar(smtp.password),
       from: scalar(smtp.from),
       to: scalar(smtp.to),
       secure: scalar(smtp.secure),
@@ -266,10 +320,14 @@ export function loadNotifyConfig(root: string = defaultRepoRoot()): NotifyPlugin
   };
 }
 
-export function loadPluginConfigs(root: string = defaultRepoRoot()): PluginConfigSet {
+export function loadPluginConfigs(
+  root: string = defaultRepoRoot(),
+  env: NodeJS.ProcessEnv = process.env,
+): PluginConfigSet {
   return {
-    lanhu: loadLanhuConfig(root),
-    zentao: loadZentaoConfig(root),
-    notify: loadNotifyConfig(root),
+    github: loadGithubConfig(root, env),
+    lanhu: loadLanhuConfig(root, env),
+    zentao: loadZentaoConfig(root, env),
+    notify: loadNotifyConfig(root, env),
   };
 }

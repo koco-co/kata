@@ -1,0 +1,9 @@
+# GitHub Issues / Pull Requests 集成模板；公开仓库免配置即可抓取，私有仓库复制为 github.yaml 填写 Token。
+# CI 流水线或 --no-interactive 模式下可通过 KATA_SECRET_GITHUB_TOKEN 显式注入，禁止提交真实凭据。
+# Copy to github.yaml locally; do not commit the copied file.
+# GitHub REST API 根地址；GitHub Enterprise 可改为 https://github.example.com/api/v3。
+api_base_url: "https://api.github.com"
+# 细粒度 Personal Access Token（只读 Issues / Pull Requests 权限即可）；公开仓库可留空。
+token: ""
+# 缺省 owner/repo（如 koco-co/kata），未显式传 --repo 或 --url 时使用。
+default_repo: ""
